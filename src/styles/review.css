@@ -1,0 +1,239 @@
+/* ---------------------------------------------------------------------------
+   Review page
+--------------------------------------------------------------------------- */
+
+.review-cta {
+  padding: 26px 28px 24px;
+}
+
+.review-cta__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.review-cta__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 540;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.review-cta__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--cobalt-soft);
+  color: var(--cobalt);
+}
+
+.review-cta__body {
+  max-width: 58ch;
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.due-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+  list-style: none;
+}
+
+.due-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 6px 12px 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.due-chip__hanzi {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.due-chip .pinyin-text {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.review-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.review-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 34px 32px 32px;
+  text-align: center;
+}
+
+.review-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 14px;
+  border-radius: 15px;
+  background: var(--cobalt-soft);
+  color: var(--cobalt);
+}
+
+.review-empty__title {
+  font-family: var(--font-display);
+  font-size: 29px;
+  font-weight: 550;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.review-empty__body {
+  max-width: 50ch;
+  margin-top: 10px;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.review-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.schedule-card {
+  margin-top: 20px;
+  padding: 22px 24px 12px;
+}
+
+.schedule-list {
+  margin-top: 10px;
+  list-style: none;
+}
+
+.schedule-row {
+  display: grid;
+  grid-template-columns: minmax(64px, auto) minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 11px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.schedule-row:first-child {
+  border-top: 0;
+}
+
+.schedule-row__hanzi {
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.schedule-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  min-width: 0;
+}
+
+.schedule-row__meta .pinyin-text {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.schedule-row__meaning {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.schedule-row__due {
+  padding: 4px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.schedule-row.is-due .schedule-row__due {
+  border-color: transparent;
+  background: var(--cinnabar-soft);
+  color: var(--cinnabar-strong);
+  font-weight: 500;
+}
+
+.schedule-empty {
+  margin: 10px 0 10px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+@media (max-width: 640px) {
+  .review-cta {
+    padding: 20px 18px 18px;
+  }
+
+  .review-cta__icon {
+    display: none;
+  }
+
+  .review-cta__actions .btn,
+  .review-empty__actions .btn {
+    flex: 1 1 100%;
+  }
+
+  .review-empty {
+    padding: 28px 18px 24px;
+  }
+
+  .schedule-card {
+    padding: 18px 16px 8px;
+  }
+
+  .schedule-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 12px;
+    align-items: baseline;
+    padding: 12px 0;
+  }
+
+  .schedule-row__hanzi {
+    grid-row: span 2;
+    font-size: 22px;
+  }
+
+  .schedule-row__due {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 4px;
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "shēng — Mandarin, from the first sound",
+  "short_name": "shēng",
+  "description": "Learn Mandarin pinyin, characters, and speaking with short daily practice. No account needed.",
+  "start_url": "/#/today",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f2f5f9",
+  "theme_color": "#1d4f91",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
