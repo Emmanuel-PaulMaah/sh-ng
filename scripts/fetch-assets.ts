@@ -5,6 +5,7 @@ import {
   CHARACTER_INFO,
   MISSIONS,
 } from '../src/data/course';
+import { GLOSSARY } from '../src/data/glossary';
 
 const root = process.cwd();
 const srcDir = join(root, 'src');
@@ -33,6 +34,10 @@ for (const mission of MISSIONS) {
   for (const char of mission.title) if (/\p{Script=Han}/u.test(char)) strokeChars.add(char);
 }
 for (const char of Object.keys(CHARACTER_INFO)) strokeChars.add(char);
+// Every glossary card is traceable in the full-screen deck.
+for (const entry of GLOSSARY) {
+  for (const char of entry.hanzi) if (/\p{Script=Han}/u.test(char)) strokeChars.add(char);
+}
 // Extra display characters used on the Today page when all missions are done.
 for (const char of '谢完成了') strokeChars.add(char);
 
