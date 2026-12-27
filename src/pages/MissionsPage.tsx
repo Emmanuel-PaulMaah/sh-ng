@@ -22,10 +22,10 @@ export function MissionsPage() {
     <div className="page page--missions">
       <header className="page-head">
         <p className="eyebrow">Course</p>
-        <h1 className="page-title">Five missions</h1>
+        <h1 className="page-title">{MISSIONS.length} missions</h1>
         <p className="page-lede">
-          Everyday Mandarin, from your first hello to ordering lunch. Each mission takes about five minutes and ends
-          with words you can use the same day.
+          Everyday Mandarin, from your first hello to asking directions, talking about family, and buying fruit. Each
+          mission takes a few minutes and ends with words you can use the same day.
         </p>
       </header>
 

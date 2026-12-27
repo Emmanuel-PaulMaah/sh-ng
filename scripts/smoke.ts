@@ -593,8 +593,8 @@ async function run() {
 
   console.log('Missions index + detail');
   await page.locator('.sidebar .nav-link', { hasText: 'Missions' }).click();
-  await page.getByRole('heading', { name: 'Five missions' }).waitFor();
-  check((await page.locator('.mission-list > li').count()) === 5, 'Five mission cards render');
+  await page.getByRole('heading', { name: '8 missions' }).waitFor();
+  check((await page.locator('.mission-list > li').count()) === 8, 'Eight mission cards render');
   await page.screenshot({ path: join(SHOTS, '02-missions-desktop.png'), fullPage: true });
   await page.getByRole('link', { name: /你好/ }).first().click();
   await page.getByRole('heading', { name: /你好/ }).waitFor();
@@ -1006,7 +1006,7 @@ async function run() {
   await page.getByRole('heading', { name: 'The sound of Mandarin' }).waitFor();
   await page.screenshot({ path: join(SHOTS, '19-pinyin-mobile.png'), fullPage: true });
   await page.goto(`${BASE}/#/missions`, { waitUntil: 'networkidle' });
-  await page.getByRole('heading', { name: 'Five missions' }).waitFor();
+  await page.getByRole('heading', { name: '8 missions' }).waitFor();
   await page.screenshot({ path: join(SHOTS, '20-missions-mobile.png'), fullPage: true });
 
   console.log('320px layouts');

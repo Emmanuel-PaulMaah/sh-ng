@@ -10,7 +10,7 @@ import {
   Sparkles,
   Wrench,
 } from 'lucide-react';
-import { MISSIONS, countActivities, estimateMinutes } from '../data/course';
+import { ALL_ITEMS, MISSIONS, countActivities, estimateMinutes } from '../data/course';
 import { CALLS } from '../data/calls';
 import { STORIES } from '../data/stories';
 import {
@@ -137,7 +137,7 @@ export function TodayPage() {
         <h1 className="page-title">Today</h1>
         <p className="page-lede">
           {allDone
-            ? 'All five missions are met. A short review keeps the sounds warm.'
+            ? `All ${MISSIONS.length} missions are met. A short review keeps the sounds warm.`
             : 'A few minutes of sound is a full lesson. Start where you left off.'}
         </p>
       </header>
@@ -266,11 +266,11 @@ export function TodayPage() {
               <span className="eyebrow eyebrow--plain">Course complete</span>
             </div>
             <h2 id="today-done-title" className="mission-hero__title mission-hero__title--done">
-              All five missions are yours.
+              All {MISSIONS.length} missions are yours.
             </h2>
             <p className="mission-hero__promise">
-              From 你好 to 我要米饭 — {learned} everyday words you can read, write, and say. Keep them close with a
-              short review.
+              From {MISSIONS[0].title} to {MISSIONS[MISSIONS.length - 1].title} — {learned} everyday words you can read,
+              write, and say. Keep them close with a short review.
             </p>
             <div className="seal-row" aria-label="Completed missions">
               {MISSIONS.map((mission) => (
@@ -309,7 +309,7 @@ export function TodayPage() {
             On the desk
           </h2>
           <span className="section-meta">
-            {learned} of 47 words met
+            {learned} of {ALL_ITEMS.length} words met
           </span>
         </div>
 
@@ -481,7 +481,7 @@ export function TodayPage() {
       <section className="card mobile-week" aria-label="Your week">
         <WeekStrip progress={progress} />
         <p className="mobile-week__note">
-          {learned} of 47 words met · {streak > 0 ? `${streak}-day streak` : 'no streak yet'}
+          {learned} of {ALL_ITEMS.length} words met · {streak > 0 ? `${streak}-day streak` : 'no streak yet'}
         </p>
       </section>
 
