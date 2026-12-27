@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, CalendarCheck, CheckCircle2, PlayCircle, Repeat2 } from 'lucide-react';
+import { ArrowRight, CalendarCheck, CheckCircle2, Mic, PlayCircle, Repeat2 } from 'lucide-react';
 import { getItem } from '../data/course';
 import { formatDueAt, pluralize } from '../lib/format';
 import {
@@ -136,13 +136,23 @@ export function ReviewPage() {
               <ArrowRight size={18} aria-hidden="true" />
             </button>
             {learned > 0 ? (
-              <button
-                type="button"
-                className="btn btn--secondary"
-                onClick={() => navigate('/session/review?mode=all')}
-              >
-                Practice all {learned} learned words
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="btn btn--secondary"
+                  onClick={() => navigate('/session/review?mode=all')}
+                >
+                  Practice all {learned} learned words
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--secondary"
+                  onClick={() => navigate(`/session/review?mode=speak&take=${Math.min(8, learned)}`)}
+                >
+                  <Mic size={16} aria-hidden="true" />
+                  Speak {Math.min(8, learned)} words aloud
+                </button>
+              </>
             ) : null}
           </div>
         </section>
@@ -179,6 +189,14 @@ export function ReviewPage() {
                 >
                   Practice all {learned} words
                   <ArrowRight size={18} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--secondary"
+                  onClick={() => navigate(`/session/review?mode=speak&take=${Math.min(8, learned)}`)}
+                >
+                  <Mic size={16} aria-hidden="true" />
+                  Speak {Math.min(8, learned)} words aloud
                 </button>
                 <button
                   type="button"

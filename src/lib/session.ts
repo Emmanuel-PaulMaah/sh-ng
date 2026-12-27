@@ -152,6 +152,11 @@ type ReviewMode = QuizKind | 'speak';
 
 const REVIEW_MODES: ReviewMode[] = ['listen', 'pinyin', 'read', 'speak'];
 
+/** A speaking-only round: every word is said aloud and scored word by word. */
+export function buildSpeakReviewSteps(itemIds: readonly string[]): SessionStep[] {
+  return itemIds.map((id) => ({ kind: 'speak', item: getItem(id), skill: 'production' }));
+}
+
 /** 你好 and 很好吃 change tone in speech, so their written tone marks are not used in a listening quiz. */
 const SANDHI_IN_SPEECH = new Set(['nihao', 'hen-haochi']);
 

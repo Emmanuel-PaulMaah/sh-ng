@@ -13,7 +13,7 @@ import {
 } from '../lib/progress';
 import { useProgress } from '../lib/ProgressContext';
 import { navigate } from '../lib/router';
-import { buildMissionSteps, buildReviewSteps, type SessionStep } from '../lib/session';
+import { buildMissionSteps, buildReviewSteps, buildSpeakReviewSteps, type SessionStep } from '../lib/session';
 import { REVIEW_MODE_LABEL, sameSessionSpec } from '../lib/sessionSpec';
 import type { ReviewMode, SavedSession, SessionSpec, StepResult } from '../lib/types';
 import { downloadProgressBackup } from '../components/BackupControls';
@@ -86,6 +86,7 @@ function resolvePlan(spec: SessionSpec, progress: Progress, saved: SavedSession 
   else if (mode === 'all') ids = learned;
   else if (mode === 'weak') ids = weakItemIds(progress).slice(0, take);
   else if (mode === 'missed') ids = (spec.ids ?? []).slice(0, take);
+  else if (mode === 'speak') ids = learned.slice(0, take);
   else ids = dueItemIds(progress).slice(0, take);
   const barTitle = `Review \u00b7 ${REVIEW_MODE_LABEL[mode].toLowerCase()}`;
 
@@ -105,7 +106,7 @@ function resolvePlan(spec: SessionSpec, progress: Progress, saved: SavedSession 
       return {
         kind: 'empty',
         barTitle,
-        title: 'Nothing to review yet.',
+        title: mode === 'speak' ? 'No words to speak yet.' : 'Nothing to review yet.',
         body: 'Meet a few words in a mission first. They come back here ten minutes later, then again after a day, three days, and a week.',
         exitTo: '/review',
         primary: { label: 'Open the first mission', to: '/missions/hello' },
@@ -133,7 +134,10 @@ function resolvePlan(spec: SessionSpec, progress: Progress, saved: SavedSession 
     kind: 'review',
     mode,
     itemIds: ids,
-    steps: buildReviewSteps(ids, `review-${mode}-${ids.join('-')}`),
+    steps:
+      mode === 'speak'
+        ? buildSpeakReviewSteps(ids)
+        : buildReviewSteps(ids, `review-${mode}-${ids.join('-')}`),
     exitTo: '/review',
     barTitle,
   };

@@ -28,4 +28,5 @@ export const REVIEW_MODE_LABEL: Record<ReviewMode, string> = {
   all: 'All learned words',
   weak: 'Weak words',
   missed: 'Words you missed',
+  speak: 'Speaking practice',
 };

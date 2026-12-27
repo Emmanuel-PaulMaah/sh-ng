@@ -11,15 +11,12 @@ import {
 } from 'lucide-react';
 import type { SessionStep } from '../../lib/session';
 import type { StepResult } from '../../lib/types';
-import {
-  checkSpeech,
-  isRecognitionSupported,
-  listenMandarin,
-  type RecognitionController,
-} from '../../lib/speech';
+import { isRecognitionSupported, listenMandarin, type RecognitionController } from '../../lib/speech';
+import { isSpeechClear, scoreSpeech, type SpeechScoreResult } from '../../lib/pronunciation';
 import { hanziCount } from '../../lib/pinyin';
 import { FallbackRecorder } from '../FallbackRecorder';
 import { PinyinText } from '../PinyinText';
+import { SpeechScore } from '../SpeechScore';
 import { SpeakButton } from '../SpeakerButton';
 
 type SpeakStatus = 'idle' | 'listening' | 'checking' | 'success' | 'wrong' | 'error';
@@ -36,8 +33,7 @@ export function SpeakStep({ step, onDone }: SpeakStepProps) {
   const [fallback, setFallback] = useState(() => !isRecognitionSupported());
   const [status, setStatus] = useState<SpeakStatus>('idle');
   const [interim, setInterim] = useState('');
-  const [heard, setHeard] = useState('');
-  const [exact, setExact] = useState(false);
+  const [result, setResult] = useState<SpeechScoreResult | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [attempts, setAttempts] = useState(0);
   const [selfRated, setSelfRated] = useState(false);
@@ -64,8 +60,7 @@ export function SpeakStep({ step, onDone }: SpeakStepProps) {
 
     setStatus('listening');
     setInterim('');
-    setHeard('');
-    setExact(false);
+    setResult(null);
     setErrorMessage('');
     setSelfRated(false);
 
@@ -77,14 +72,13 @@ export function SpeakStep({ step, onDone }: SpeakStepProps) {
         if (!mountedRef.current) return;
         setStatus('checking');
         void (async () => {
-          const check = await checkSpeech(alternatives, item);
+          const scored = await scoreSpeech(alternatives, [item]);
           if (!mountedRef.current) return;
           attemptsRef.current += 1;
           setAttempts(attemptsRef.current);
-          setHeard(check.heard);
-          setExact(check.exact);
+          setResult(scored);
           setInterim('');
-          setStatus(check.ok ? 'success' : 'wrong');
+          setStatus(isSpeechClear(scored) ? 'success' : 'wrong');
         })();
       },
       onError: (message, code) => {
@@ -104,6 +98,7 @@ export function SpeakStep({ step, onDone }: SpeakStepProps) {
     controllerRef.current = null;
     setInterim('');
     setErrorMessage('');
+    setResult(null);
     setStatus('idle');
     setFallback(true);
   };
@@ -150,7 +145,10 @@ export function SpeakStep({ step, onDone }: SpeakStepProps) {
           <span className="activity-skill">Production</span>
         </div>
         <h1 className="activity__title">Say it out loud.</h1>
-        <p className="activity__sub">Tap the mic and say the phrase. Listen to the model again whenever you need it.</p>
+        <p className="activity__sub">
+          Tap the mic and say the phrase. I will show what I heard and which sounds to change. Every word and tone
+          must land to pass.
+        </p>
       </div>
 
       <div className="card speak-card">
@@ -170,17 +168,10 @@ export function SpeakStep({ step, onDone }: SpeakStepProps) {
                 <CheckCircle2 size={22} aria-hidden="true" />
                 <span>{selfRated ? 'Marked as practiced' : 'Understood'}</span>
               </div>
-              {selfRated ? (
+              {selfRated || !result ? (
                 <p>Compare your recording with the model whenever you like. Your browser will not score this one.</p>
-              ) : exact ? (
-                <p>
-                  I heard <strong className="hanzi-inline">{heard}</strong>.
-                </p>
               ) : (
-                <p>
-                  I heard <strong className="hanzi-inline">{heard}</strong> — the right Mandarin sounds. Listen back to the
-                  model to keep polishing the tones.
-                </p>
+                <SpeechScore result={result} dial={false} compact />
               )}
             </div>
           ) : fallback ? (
@@ -255,22 +246,18 @@ export function SpeakStep({ step, onDone }: SpeakStepProps) {
                 </>
               ) : null}
 
-              {status === 'wrong' ? (
+              {status === 'wrong' && result ? (
                 <div className="speak-result speak-result--wrong" role="status">
                   <div className="speak-result__head">
                     <XCircle size={22} aria-hidden="true" />
                     <span>Not quite yet</span>
                   </div>
                   <p>
-                    {heard ? (
-                      <>
-                        I heard <strong className="hanzi-inline">{heard}</strong>. Listen to the model once more, then try
-                        again.
-                      </>
-                    ) : (
-                      'I did not catch a Mandarin phrase. Listen to the model once more, then try again.'
-                    )}
+                    {result.heardHanzi
+                      ? 'Here is what I heard, character by character, and what to change.'
+                      : 'I did not catch a Mandarin phrase. Listen to the model once more, then try again.'}
                   </p>
+                  <SpeechScore result={result} dial={false} compact />
                   <div className="speak-result__actions">
                     <button type="button" className="btn btn--primary" onClick={startListening}>
                       <Mic size={18} aria-hidden="true" />

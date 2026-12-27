@@ -15,7 +15,7 @@ export interface StepResult {
 /** What kind of memory a step trains. */
 export type StepSkill = 'recognition' | 'production';
 
-export type ReviewMode = 'due' | 'all' | 'weak' | 'missed';
+export type ReviewMode = 'due' | 'all' | 'weak' | 'missed' | 'speak';
 
 export type SessionSpec =
   | { type: 'mission'; missionId: string }

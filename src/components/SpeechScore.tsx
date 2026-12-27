@@ -88,10 +88,13 @@ export function SpeechScore({ result, dial = true, dialTone, dialLabel, compact 
             </p>
             {result.heardHanzi ? (
               <p className="speech-score__heard">
-                Heard <strong className="hanzi-inline" lang="zh-Hans">{result.heardHanzi}</strong>
+                You said <strong className="hanzi-inline" lang="zh-Hans">{result.heardHanzi}</strong>
+                {result.heardPinyin ? (
+                  <span lang="zh-Latn-pinyin"> · {result.heardPinyin}</span>
+                ) : null}
               </p>
             ) : (
-              <p className="speech-score__heard">No Mandarin characters were caught.</p>
+              <p className="speech-score__heard">No Mandarin characters were caught. Try again, a little slower.</p>
             )}
           </div>
         </div>
@@ -132,11 +135,14 @@ export function SpeechScore({ result, dial = true, dialTone, dialLabel, compact 
       ) : null}
 
       {notes.length ? (
-        <ul className="score-notes">
-          {notes.map((note) => (
-            <li key={note}>{note}</li>
-          ))}
-        </ul>
+        <div className="score-notes-block">
+          <p className="score-notes__title">What to change</p>
+          <ul className="score-notes">
+            {notes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        </div>
       ) : (
         <p className="score-clear">Every character matched the model in order.</p>
       )}

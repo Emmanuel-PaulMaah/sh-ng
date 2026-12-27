@@ -40,7 +40,7 @@ function safeDecode(value: string): string {
   }
 }
 
-const REVIEW_MODES: ReviewMode[] = ['due', 'all', 'weak', 'missed'];
+const REVIEW_MODES: ReviewMode[] = ['due', 'all', 'weak', 'missed', 'speak'];
 
 function sessionSpecFor(route: Route): SessionSpec | null {
   const missionMatch = route.path.match(/^\/session\/mission\/([^/]+)$/);

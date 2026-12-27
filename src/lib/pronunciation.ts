@@ -1,4 +1,4 @@
-import { toneless } from './pinyin';
+import { toneLabel, toneOf, toneless } from './pinyin';
 
 /**
  * Sentence-level pronunciation scoring.
@@ -296,11 +296,23 @@ export async function scoreSpeech(alternatives: string[], targets: readonly Read
   return best ?? emptyResult(model, candidates[0] ?? '');
 }
 
+/**
+ * True when every character was heard with the right sound and tone, with no
+ * extra syllables. Homophones (same syllable, different character) count.
+ */
+export function isSpeechClear(result: SpeechScoreResult): boolean {
+  return (
+    result.total > 0 &&
+    result.extras.length === 0 &&
+    result.chars.every((entry) => entry.status === 'exact' || entry.status === 'sound')
+  );
+}
+
 /** 1–3 short things to work on, derived from the aligned result. */
 export function pronunciationNotes(result: SpeechScoreResult): string[] {
   const notes: string[] = [];
   const strong = result.strongCount;
-  if (result.exact) return notes;
+  if (result.exact || isSpeechClear(result)) return notes;
 
   const tone = result.chars.filter((entry) => entry.status === 'tone');
   const close = result.chars.filter((entry) => entry.status === 'close');
@@ -310,29 +322,43 @@ export function pronunciationNotes(result: SpeechScoreResult): string[] {
   if (tone.length) {
     const sample = tone
       .slice(0, 3)
-      .map((entry) => `${entry.char} (${entry.pinyin})`)
-      .join(', ');
-    notes.push(`Check the tone on ${sample}.`);
+      .map((entry) => {
+        const want = entry.pinyin ? toneLabel(toneOf(entry.pinyin)) : 'the right tone';
+        const said = entry.heardPinyin ? `you said ${entry.heardPinyin}` : 'the tone was off';
+        return `${entry.char} (${entry.pinyin || '?'}): ${said} — aim for ${want}`;
+      })
+      .join('; ');
+    notes.push(`Fix the tone. ${sample}.`);
   }
   if (close.length) {
     const sample = close
       .slice(0, 3)
-      .map((entry) => `${entry.char} (${entry.pinyin})`)
-      .join(', ');
-    notes.push(`Round out the sound on ${sample} — the recogniser heard a neighbouring consonant or final.`);
+      .map((entry) => {
+        const said = entry.heardPinyin ? `you said ${entry.heardPinyin}` : 'it was close';
+        return `${entry.char}: target ${entry.pinyin || '?'}, ${said}`;
+      })
+      .join('; ');
+    notes.push(`Sharpen the sound. ${sample}. Round out the consonant or final.`);
   }
   if (wrong.length) {
     const sample = wrong
       .slice(0, 3)
-      .map((entry) => `${entry.char} (${entry.pinyin}${entry.heard ? `, heard ${entry.heard}` : ''})`)
+      .map((entry) => {
+        const said = entry.heard
+          ? `you said ${entry.heard}${entry.heardPinyin ? ` (${entry.heardPinyin})` : ''}`
+          : 'it was a different sound';
+        return `${entry.char} (${entry.pinyin || '?'}): ${said}`;
+      })
       .join('; ');
-    notes.push(`Revisit ${sample}.`);
+    notes.push(`Say these again. ${sample}.`);
   }
   if (missing.length) {
-    notes.push(`${missing.length === 1 ? 'One character was' : `${missing.length} characters were`} not caught: ${missing.map((entry) => entry.char).join('')}.`);
+    const list = missing.map((entry) => `${entry.char} (${entry.pinyin || '?'})`).join(', ');
+    notes.push(`Say every character clearly. Not caught: ${list}.`);
   }
   if (result.extras.length) {
-    notes.push(`There ${result.extras.length === 1 ? 'was an extra sound' : 'were extra sounds'} in the recording: ${result.extras.map((entry) => entry.char).join('')}.`);
+    const extra = result.extras.map((entry) => `${entry.char}${entry.pinyin ? ` (${entry.pinyin})` : ''}`).join(', ');
+    notes.push(`Leave out the extra sound: ${extra}. Keep to the target line.`);
   }
   if (!notes.length && strong < result.total) {
     notes.push('Listen once more and match each syllable.');
