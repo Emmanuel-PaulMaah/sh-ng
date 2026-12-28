@@ -1,8 +1,15 @@
 import { PHRASEBOOK } from '../data/phrasebook';
+import { askAiJson, hasAiKey } from './ai';
 
 export const MAX_TRANSLATION_LENGTH = 300;
 
-export type TranslationSource = 'phrasebook' | 'google' | 'original';
+export type TranslationSource = 'phrasebook' | 'google' | 'ai' | 'original';
+
+export interface TranslationWord {
+  hanzi: string;
+  pinyin: string;
+  english: string;
+}
 
 export interface Translation {
   /** The English sentence as the learner typed it. */
@@ -10,6 +17,10 @@ export interface Translation {
   hanzi: string;
   pinyin: string;
   source: TranslationSource;
+  /** Word-by-word breakdown, when an AI key is saved. */
+  words?: TranslationWord[];
+  /** One short usage or tone tip, when an AI key is saved. */
+  tip?: string;
 }
 
 export class TranslationError extends Error {
@@ -264,6 +275,80 @@ async function fetchOnlineTranslation(text: string): Promise<string> {
 }
 
 // ---------------------------------------------------------------------------
+// Optional AI translation: natural spoken Mandarin + word breakdown + tip
+// ---------------------------------------------------------------------------
+
+const AI_SYSTEM = [
+  'You are a Mandarin tutor for English-speaking beginners.',
+  'Translate the learner’s English sentence into natural, spoken Simplified Chinese',
+  'as a native speaker would say it in everyday life in mainland China.',
+  'Keep it polite and simple, not literary or stiff.',
+  'Return JSON only, with this exact shape:',
+  '{"hanzi": string, "words": [{"hanzi": string, "english": string}], "tip": string}',
+  'Rules:',
+  '- hanzi is one Simplified Chinese sentence with no pinyin and no English.',
+  '- words splits that same sentence into short words or phrases, in order, each with its English meaning.',
+  '- tip is one short tip (under 120 characters) about a tone, a word choice, or how to use the phrase.',
+  'Do not add any other keys. Do not use markdown.',
+].join('\n');
+
+interface AiTranslationPayload {
+  hanzi: string;
+  words: Array<{ hanzi: string; english: string }>;
+  tip: string;
+}
+
+function cleanAiTranslation(value: unknown): AiTranslationPayload | null {
+  if (!value || typeof value !== 'object') return null;
+  const data = value as Record<string, unknown>;
+  const rawHanzi = typeof data.hanzi === 'string' ? data.hanzi.replace(/\s+/g, ' ').trim() : '';
+  const hanzi = rawHanzi.replace(/[\p{Script=Latn}0-9]/gu, '').trim();
+  if (!hanzi || !hasHanzi(hanzi) || hanzi.length > 80) return null;
+
+  const words: Array<{ hanzi: string; english: string }> = [];
+  if (Array.isArray(data.words)) {
+    for (const entry of data.words) {
+      if (!entry || typeof entry !== 'object') continue;
+      const wordHanzi = String((entry as Record<string, unknown>).hanzi ?? '').trim();
+      const wordEnglish = String((entry as Record<string, unknown>).english ?? '').trim();
+      if (!wordHanzi || !wordEnglish) continue;
+      words.push({ hanzi: wordHanzi, english: wordEnglish.slice(0, 80) });
+      if (words.length >= 12) break;
+    }
+  }
+
+  const tip = typeof data.tip === 'string' ? data.tip.replace(/\s+/g, ' ').trim().slice(0, 220) : '';
+  return { hanzi, words, tip };
+}
+
+async function fetchAiTranslation(english: string): Promise<Translation> {
+  const payload = await askAiJson<AiTranslationPayload>({
+    system: AI_SYSTEM,
+    user: `English sentence: ${english}`,
+    validate: cleanAiTranslation,
+  });
+
+  const pinyin = await toPinyin(payload.hanzi);
+  const words: TranslationWord[] = [];
+  for (const word of payload.words) {
+    words.push({
+      hanzi: word.hanzi,
+      pinyin: await toPinyin(word.hanzi),
+      english: word.english,
+    });
+  }
+
+  return {
+    english,
+    hanzi: payload.hanzi,
+    pinyin,
+    source: 'ai',
+    words: words.length ? words : undefined,
+    tip: payload.tip || undefined,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Saved translations (recent list + offline cache)
 // ---------------------------------------------------------------------------
 
@@ -274,7 +359,21 @@ function isTranslation(value: unknown): value is Translation {
     typeof item.english === 'string' &&
     typeof item.hanzi === 'string' &&
     typeof item.pinyin === 'string' &&
-    (item.source === 'phrasebook' || item.source === 'google' || item.source === 'original')
+    (item.source === 'phrasebook' ||
+      item.source === 'google' ||
+      item.source === 'ai' ||
+      item.source === 'original') &&
+    (item.words === undefined ||
+      (Array.isArray(item.words) &&
+        item.words.every(
+          (word) =>
+            word &&
+            typeof word === 'object' &&
+            typeof (word as Record<string, unknown>).hanzi === 'string' &&
+            typeof (word as Record<string, unknown>).pinyin === 'string' &&
+            typeof (word as Record<string, unknown>).english === 'string',
+        ))) &&
+    (item.tip === undefined || typeof item.tip === 'string')
   );
 }
 
@@ -343,6 +442,16 @@ export async function translateEnglish(rawInput: string): Promise<Translation> {
   const local = lookupPhrasebook(english);
   if (local) {
     return { english, hanzi: local, pinyin: await toPinyin(local), source: 'phrasebook' };
+  }
+
+  // With an AI key saved, ask the model for natural Mandarin plus a word
+  // breakdown. Any failure falls back to the free Google endpoint below.
+  if (hasAiKey()) {
+    try {
+      return await fetchAiTranslation(english);
+    } catch {
+      // Fall through to the online endpoint.
+    }
   }
 
   const hanzi = await fetchOnlineTranslation(english);

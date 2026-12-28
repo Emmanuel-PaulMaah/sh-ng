@@ -2,6 +2,9 @@ import { Fragment, useState } from 'react';
 import { Flame, RotateCcw, Route } from 'lucide-react';
 import { GRAMMAR_LESSONS } from '../data/grammar';
 import { GLOSSARY } from '../data/glossary';
+import { MISSIONS } from '../data/course';
+import { CALLS } from '../data/calls';
+import { STORIES } from '../data/stories';
 import {
   dateKey,
   getStreak,
@@ -62,7 +65,7 @@ export function buildNavItems(routePath: string, progress: Progress, now: number
       href: '#/missions',
       label: 'Missions',
       active: routePath === '/missions' || /^\/missions\/[^/]+$/.test(routePath),
-      meta: `${completedCount}/5`,
+      meta: `${completedCount}/${MISSIONS.length}`,
       group: 'Learn',
     },
     {
@@ -93,7 +96,7 @@ export function buildNavItems(routePath: string, progress: Progress, now: number
       href: '#/call',
       label: 'Call',
       active: routePath === '/call' || /^\/call\/[^/]+$/.test(routePath),
-      meta: `${callsDone}/4`,
+      meta: `${callsDone}/${CALLS.length}`,
       group: 'Practice',
     },
     {
@@ -101,7 +104,7 @@ export function buildNavItems(routePath: string, progress: Progress, now: number
       href: '#/stories',
       label: 'Stories',
       active: routePath === '/stories' || /^\/stories\/[^/]+$/.test(routePath),
-      meta: `${storiesDone}/6`,
+      meta: `${storiesDone}/${STORIES.length}`,
       group: 'Practice',
     },
     {
@@ -124,6 +127,13 @@ export function buildNavItems(routePath: string, progress: Progress, now: number
       href: '#/progress',
       label: 'Progress',
       active: routePath === '/progress',
+      group: 'You',
+    },
+    {
+      id: 'more',
+      href: '#/more',
+      label: 'Settings',
+      active: routePath === '/more',
       group: 'You',
     },
   ];
@@ -296,7 +306,7 @@ export function MobileNav({ routePath }: { routePath: string }) {
 }
 
 function NavIcon({ id }: { id: NavItem['id'] }) {
-  const size = 20;
+  const size = 18;
   if (id === 'today') {
     return (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

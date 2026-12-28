@@ -26,7 +26,15 @@ const EXAMPLES = [
 const SOURCE_LABEL: Record<TranslationSource, string> = {
   phrasebook: 'Phrasebook · offline',
   google: 'Google Translate',
+  ai: 'AI tutor',
   original: 'Already in Chinese',
+};
+
+const SOURCE_PILL: Record<TranslationSource, string> = {
+  phrasebook: 'pill--jade',
+  google: 'pill--jade',
+  ai: 'pill--cobalt',
+  original: 'pill--jade',
 };
 
 type Status = 'idle' | 'loading' | 'done' | 'error';
@@ -128,7 +136,6 @@ export function TranslatePage() {
   return (
     <div className="page page--translate">
       <header className="page-head">
-        <p className="eyebrow">Translator</p>
         <h1 className="page-title">Say it in Mandarin</h1>
         <p className="page-lede">
           Type an English sentence and see it in Chinese characters and pinyin. Press play to hear it, then press Say
@@ -201,7 +208,7 @@ export function TranslatePage() {
             <Loader2 size={24} className="spin" aria-hidden="true" />
             <div>
               <p className="translate-loading__title">Finding the words…</p>
-              <p className="translate-loading__body">Checking the phrasebook, then the online translator.</p>
+                              <p className="translate-loading__body">Checking the phrasebook, then your AI tutor if a key is saved.</p>
             </div>
           </div>
         ) : null}
@@ -280,7 +287,8 @@ export function TranslatePage() {
 
       <p className="translate-footnote">
         Course sentences and everyday basics come from a built-in phrasebook and work offline. Other sentences are sent
-        to Google Translate while you’re online — check anything important with a native speaker.
+        to your saved AI key when one exists, or to Google Translate otherwise − check anything important with a native
+        speaker.
       </p>
     </div>
   );
@@ -302,9 +310,7 @@ function TranslationCard({
     <article className="translate-result translate-result--done card">
       <header className="translate-result__head">
         <p className="eyebrow">In Mandarin</p>
-        <span className={`pill ${result.source === 'google' ? 'pill--cobalt' : 'pill--jade'}`}>
-          {SOURCE_LABEL[result.source]}
-        </span>
+        <span className={`pill ${SOURCE_PILL[result.source]}`}>{SOURCE_LABEL[result.source]}</span>
       </header>
 
       <p className="translate-result__source">
@@ -317,6 +323,25 @@ function TranslationCard({
       </p>
 
       <PinyinText pinyin={result.pinyin} className="translate-result__pinyin" />
+
+      {result.words?.length ? (
+        <div className="translate-words">
+          <p className="translate-words__label">Word by word</p>
+          <ul className="translate-words__list">
+            {result.words.map((word, index) => (
+              <li key={`${word.hanzi}-${index}`} className="translate-word">
+                <span className="translate-word__hanzi hanzi" lang="zh-Hans">
+                  {word.hanzi}
+                </span>
+                <PinyinText pinyin={word.pinyin} className="translate-word__pinyin" />
+                <span className="translate-word__en">{word.english}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {result.tip ? <p className="translate-tip">{result.tip}</p> : null}
 
       <div className="translate-result__actions">
         <SpeakButton

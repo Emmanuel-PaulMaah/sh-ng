@@ -10,7 +10,9 @@ import {
   type ReadTarget,
   type SpeechScoreResult,
 } from '../lib/pronunciation';
+import { useMicTone } from '../lib/useMicTone';
 import { FallbackRecorder } from './FallbackRecorder';
+import { MicToneFeedback } from './ToneFeedback';
 
 export type MicState = 'idle' | 'listening' | 'checking' | 'error';
 
@@ -42,6 +44,7 @@ export function ReadAloudMic({
   className = '',
 }: ReadAloudMicProps) {
   const [fallback, setFallback] = useState(() => !isRecognitionSupported());
+  const tone = useMicTone();
   const [status, setStatus] = useState<MicState>('idle');
   const [interim, setInterim] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -81,6 +84,7 @@ export function ReadAloudMic({
     setInterim('');
     setErrorMessage('');
     report('listening');
+    tone.begin();
 
     const controller = listenMandarin({
       onInterim: (text) => {
@@ -89,6 +93,8 @@ export function ReadAloudMic({
       onFinal: (alternatives) => {
         if (!mountedRef.current) return;
         report('checking');
+        const first = targetsRef.current[0];
+        if (first) tone.finish({ hanzi: first.hanzi, pinyin: first.pinyin });
         void scoreSpeech(alternatives, targetsRef.current)
           .then((result) => {
             if (!mountedRef.current) return;
@@ -107,6 +113,7 @@ export function ReadAloudMic({
       },
       onError: (message, code) => {
         if (!mountedRef.current || code === 'aborted') return;
+        tone.reset();
         setInterim('');
         setErrorMessage(message);
         report('error');
@@ -121,6 +128,7 @@ export function ReadAloudMic({
   const switchToFallback = () => {
     controllerRef.current?.abort();
     controllerRef.current = null;
+    tone.reset();
     setInterim('');
     setErrorMessage('');
     report('idle');
@@ -143,7 +151,7 @@ export function ReadAloudMic({
               : 'Live scoring is not available in this browser. Chrome and Edge support Mandarin speech recognition; here you can record yourself and compare with the model.'}
           </span>
         </div>
-        <FallbackRecorder hanzi={targets[0]?.hanzi ?? ''} onAccepted={acceptSelfRated} />
+        <FallbackRecorder hanzi={targets[0]?.hanzi ?? ''} onAccepted={acceptSelfRated} toneTarget={targets[0]} />
       </div>
     );
   }
@@ -223,6 +231,12 @@ export function ReadAloudMic({
             <button type="button" className="text-btn text-btn--quiet mic-fallback-link" onClick={switchToFallback}>
               Record and compare instead
             </button>
+          ) : null}
+
+          {status === 'idle' && tone.phase !== 'idle' ? (
+            <div className="ai-tone">
+              <MicToneFeedback tone={tone} />
+            </div>
           ) : null}
 
           {status !== 'checking' ? <p className="privacy-note">{privacyNote}</p> : null}

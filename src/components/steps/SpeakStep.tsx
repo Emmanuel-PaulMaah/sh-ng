@@ -14,10 +14,12 @@ import type { StepResult } from '../../lib/types';
 import { isRecognitionSupported, listenMandarin, type RecognitionController } from '../../lib/speech';
 import { isSpeechClear, scoreSpeech, type SpeechScoreResult } from '../../lib/pronunciation';
 import { hanziCount } from '../../lib/pinyin';
+import { useMicTone } from '../../lib/useMicTone';
 import { FallbackRecorder } from '../FallbackRecorder';
 import { PinyinText } from '../PinyinText';
 import { SpeechScore } from '../SpeechScore';
 import { SpeakButton } from '../SpeakerButton';
+import { MicToneFeedback } from '../ToneFeedback';
 
 type SpeakStatus = 'idle' | 'listening' | 'checking' | 'success' | 'wrong' | 'error';
 
@@ -31,6 +33,7 @@ interface SpeakStepProps {
 export function SpeakStep({ step, onDone }: SpeakStepProps) {
   const { item } = step;
   const [fallback, setFallback] = useState(() => !isRecognitionSupported());
+  const tone = useMicTone();
   const [status, setStatus] = useState<SpeakStatus>('idle');
   const [interim, setInterim] = useState('');
   const [result, setResult] = useState<SpeechScoreResult | null>(null);
@@ -63,6 +66,7 @@ export function SpeakStep({ step, onDone }: SpeakStepProps) {
     setResult(null);
     setErrorMessage('');
     setSelfRated(false);
+    tone.begin();
 
     controllerRef.current = listenMandarin({
       onInterim: (text) => {
@@ -71,6 +75,7 @@ export function SpeakStep({ step, onDone }: SpeakStepProps) {
       onFinal: (alternatives) => {
         if (!mountedRef.current) return;
         setStatus('checking');
+        tone.finish({ hanzi: item.hanzi, pinyin: item.pinyin });
         void (async () => {
           const scored = await scoreSpeech(alternatives, [item]);
           if (!mountedRef.current) return;
@@ -83,6 +88,7 @@ export function SpeakStep({ step, onDone }: SpeakStepProps) {
       },
       onError: (message, code) => {
         if (!mountedRef.current || code === 'aborted') return;
+        tone.reset();
         setInterim('');
         setErrorMessage(message);
         setStatus('error');
@@ -96,6 +102,7 @@ export function SpeakStep({ step, onDone }: SpeakStepProps) {
   const switchToFallback = () => {
     controllerRef.current?.abort();
     controllerRef.current = null;
+    tone.reset();
     setInterim('');
     setErrorMessage('');
     setResult(null);
@@ -116,6 +123,7 @@ export function SpeakStep({ step, onDone }: SpeakStepProps) {
   const skip = () => {
     controllerRef.current?.abort();
     controllerRef.current = null;
+    tone.reset();
     onDone({
       kind: 'speak',
       status: 'skipped',
@@ -184,7 +192,7 @@ export function SpeakStep({ step, onDone }: SpeakStepProps) {
                     : 'Live scoring is not available in this browser. Chrome and Edge support Mandarin speech recognition; here you can record yourself and compare with the model.'}
                 </span>
               </div>
-              <FallbackRecorder hanzi={item.hanzi} onAccepted={handleSelfRated} />
+              <FallbackRecorder hanzi={item.hanzi} onAccepted={handleSelfRated} toneTarget={{ hanzi: item.hanzi, pinyin: item.pinyin }} />
             </>
           ) : (
             <>
@@ -293,6 +301,12 @@ export function SpeakStep({ step, onDone }: SpeakStepProps) {
                       Record and compare instead
                     </button>
                   </div>
+                </div>
+              ) : null}
+
+              {!isBusy && tone.phase !== 'idle' ? (
+                <div className="ai-tone">
+                  <MicToneFeedback tone={tone} />
                 </div>
               ) : null}
 

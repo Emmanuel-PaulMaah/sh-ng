@@ -215,7 +215,7 @@ async function run() {
   console.log('Grouped navigation + Today desk');
   const navLabels = (await page.locator('.sidebar .nav-link .nav-link__label').allInnerTexts()).map((text) => text.trim());
   check(
-    navLabels.join('|') === 'Today|Missions|Grammar|Pinyin lab|Review|Call|Stories|Glossary|Translate|Progress',
+    navLabels.join('|') === 'Today|Missions|Grammar|Pinyin lab|Review|Call|Stories|Glossary|Translate|Progress|Settings',
     `Sidebar lists destinations in grouped order (${navLabels.join(', ')})`,
   );
   check((await page.locator('.nav-group__label').count()) === 4, 'Sidebar groups learn, practice, word bank, and you');

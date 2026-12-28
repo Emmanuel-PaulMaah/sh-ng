@@ -17,7 +17,6 @@ export function GrammarPage() {
   return (
     <div className="page page--grammar">
       <header className="page-head">
-        <p className="eyebrow">Grammar desk</p>
         <h1 className="page-title">How sentences work</h1>
         <p className="page-lede">
           Seven short lessons on the mechanics of Mandarin. Each lesson ends with a sentence you build yourself,

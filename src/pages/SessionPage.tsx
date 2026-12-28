@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, Download, X } from 'lucide-react';
-import { MISSION_BY_ID, getItem } from '../data/course';
+import { MISSION_BY_ID, MISSIONS, getItem } from '../data/course';
 import { formatDueAt, formatPercent, pluralize } from '../lib/format';
 import {
   dueItemIds,
@@ -307,7 +307,7 @@ export function SessionPage({ spec }: { spec: SessionSpec }) {
       <ConfirmDialog
         open={confirmLeave}
         title="Leave this session?"
-        body="Your place is saved. Words you already met are kept. You can continue from Today whenever you like."
+        body="Your place is saved. Words you already learned are kept. You can continue from Today whenever you like."
         confirmLabel="Save and leave"
         cancelLabel="Keep going"
         onConfirm={exit}
@@ -370,7 +370,7 @@ function MissionSummary({
       </div>
 
       <p className="eyebrow">
-        Mission {mission.number} of 5 · {mission.english}
+        Mission {mission.number} of {MISSIONS.length} · {mission.english}
       </p>
       <h1 id="summary-title" className="summary__title">
         Mission complete.

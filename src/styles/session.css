@@ -15,8 +15,8 @@
   top: 0;
   z-index: 20;
   border-bottom: 1px solid var(--line);
-  background: rgba(242, 245, 249, 0.94);
-  backdrop-filter: blur(10px);
+  background: var(--surface-glass);
+  backdrop-filter: blur(18px);
 }
 
 .session-bar__inner {
@@ -68,7 +68,7 @@
 
 .progress-track--session {
   height: 5px;
-  background: #e0e9f3;
+  background: var(--cobalt-soft);
 }
 
 .session-main {
@@ -240,7 +240,7 @@
 }
 
 .speak-btn--soft:hover {
-  background: #d9e6f6;
+  background: var(--cobalt-soft);
 }
 
 .speak-btn--solid {
@@ -475,12 +475,12 @@
 
 .feedback--correct {
   border-color: #c8e3d8;
-  background: #f3faf7;
+  background: var(--jade-soft);
 }
 
 .feedback--wrong {
   border-color: #f0d0ca;
-  background: #fdf5f3;
+  background: var(--cinnabar-soft);
 }
 
 .feedback__head {
@@ -666,7 +666,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.84);
+  background: var(--surface-glass);
   color: var(--ink-2);
   font-size: 13.5px;
 }

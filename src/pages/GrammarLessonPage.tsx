@@ -11,6 +11,8 @@ import {
 } from '../data/grammar';
 import { useProgress } from '../lib/ProgressContext';
 import { navigate } from '../lib/router';
+import { AiExamples } from '../components/AiExamples';
+import { AiGrammarCoach } from '../components/AiGrammarCoach';
 import { PinyinText } from '../components/PinyinText';
 import { SpeakButton } from '../components/SpeakerButton';
 
@@ -109,6 +111,17 @@ export function GrammarLessonPage({ lessonId }: GrammarLessonPageProps) {
           recordIfComplete(allCorrect, true);
         }}
       />
+
+      <section className="card lesson-ai" aria-labelledby="lesson-ai-title">
+        <div className="section-head">
+          <h2 id="lesson-ai-title" className="section-title section-title--sm">
+            Say it your way
+          </h2>
+          <span className="section-meta">Optional · AI tutor</span>
+        </div>
+        <AiGrammarCoach lesson={lesson} />
+        <AiExamples lesson={lesson} />
+      </section>
 
       <section className="story-quiz card lesson-quiz" aria-labelledby="lesson-quiz-title">
         <div className="section-head">

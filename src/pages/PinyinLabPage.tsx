@@ -12,6 +12,7 @@ import { PinyinText } from '../components/PinyinText';
 import { SpeakButton } from '../components/SpeakerButton';
 import { ToneContour } from '../components/ToneContour';
 import { ToneGym } from '../components/ToneGym';
+import { WeakSoundsDrill } from '../components/WeakSoundsDrill';
 import { useMandarinPlayer } from '../components/useMandarinPlayer';
 
 interface PinyinLabPageProps {
@@ -23,6 +24,7 @@ const JUMP_LINKS = [
   { id: 'sounds', label: 'Tricky sounds' },
   { id: 'spelling', label: 'Spelling rules' },
   { id: 'tone-gym', label: 'Tone Gym' },
+  { id: 'weak-sounds', label: 'Weak sounds' },
 ];
 
 export function PinyinLabPage({ focusGym = false }: PinyinLabPageProps) {
@@ -80,7 +82,6 @@ export function PinyinLabPage({ focusGym = false }: PinyinLabPageProps) {
     <div className="page page--lab">
       <header className="page-head page-head--lab">
         <div>
-          <p className="eyebrow">Pinyin lab</p>
           <h1 className="page-title">The sound of Mandarin</h1>
           <p className="page-lede">
             Pinyin spells how Mandarin sounds. The letters are familiar; the tongue positions and the tone marks are
@@ -264,6 +265,21 @@ export function PinyinLabPage({ focusGym = false }: PinyinLabPageProps) {
           </p>
         </div>
         <ToneGym />
+      </section>
+
+      {/* ---------------------------------------------------------------- */}
+      <section id="weak-sounds" className="lab-section lab-section--gym" aria-labelledby="weak-sounds-title">
+        <div className="lab-section__head">
+          <p className="eyebrow eyebrow--plain">05 · Weak sounds</p>
+          <h2 id="weak-sounds-title" className="section-title section-title--lg">
+            Practice what you miss
+          </h2>
+          <p className="section-lede">
+            Short tone and sound rounds chosen from your past mistakes. The right answer is fixed before you pick, and
+            an optional AI tutor can add extra tips at the end.
+          </p>
+        </div>
+        <WeakSoundsDrill />
       </section>
     </div>
   );

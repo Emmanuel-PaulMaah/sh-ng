@@ -21,11 +21,10 @@ export function StoriesPage() {
   return (
     <div className="page page--stories">
       <header className="page-head">
-        <p className="eyebrow">Reading room</p>
         <h1 className="page-title">Stories</h1>
         <p className="page-lede">
-          Graded Mandarin you can actually finish. Read with pinyin and English beside you, listen to the whole piece,
-          check what you understood, then read it aloud sentence by sentence for honest feedback.
+          Graded Mandarin you can finish. Read with pinyin and English beside you, listen to the whole piece, check
+          what you understood, then read it aloud sentence by sentence for honest feedback.
         </p>
       </header>
 

@@ -11,11 +11,11 @@ interface HanziDemoProps {
 }
 
 const WRITER_COLORS = {
-  strokeColor: '#173F73',
-  radicalColor: '#173F73',
-  outlineColor: '#C4D1DF',
-  highlightColor: '#BF3B2F',
-  drawingColor: '#173F73',
+  strokeColor: '#030303',
+  radicalColor: '#030303',
+  outlineColor: '#D4D4D4',
+  highlightColor: '#3476D8',
+  drawingColor: '#B91C1C',
 };
 
 /**

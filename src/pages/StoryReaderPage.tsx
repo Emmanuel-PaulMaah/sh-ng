@@ -16,6 +16,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import {
+  STORIES,
   STORY_LEVELS,
   getStory,
   type Story,
@@ -102,7 +103,7 @@ function StoryNotFound() {
         <p className="eyebrow">Stories</p>
         <h1 className="empty-card__title">That story isn’t on the shelf.</h1>
         <p className="empty-card__body">
-          The link may be old. Six graded pieces are waiting in the reading room.
+          The link may be old. {STORIES.length} graded pieces are waiting in the reading room.
         </p>
         <div className="empty-card__actions">
           <button type="button" className="btn btn--primary" onClick={() => navigate('/stories')}>

@@ -21,7 +21,6 @@ export function MissionsPage() {
   return (
     <div className="page page--missions">
       <header className="page-head">
-        <p className="eyebrow">Course</p>
         <h1 className="page-title">{MISSIONS.length} missions</h1>
         <p className="page-lede">
           Everyday Mandarin, from your first hello to asking directions, talking about family, and buying fruit. Each
@@ -31,7 +30,7 @@ export function MissionsPage() {
 
       <section className="course-meter card" aria-label="Course progress">
         <div className="course-meter__row">
-          <span className="course-meter__label">Words met</span>
+          <span className="course-meter__label">Words learned</span>
           <span className="course-meter__value">
             <strong>{learned}</strong> of {total}
           </span>

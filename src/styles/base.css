@@ -1,6 +1,7 @@
 /* ---------------------------------------------------------------------------
    shēng · base styles and design tokens
-   A cobalt-and-white-porcelain calligraphy desk.
+   Modern tile system: a bright desk of rounded tiles, bold black type,
+   one blue action, one red mark and a single yellow highlight.
 --------------------------------------------------------------------------- */
 
 @font-face {
@@ -26,55 +27,62 @@
 }
 
 :root {
-  /* Porcelain and ink */
-  --paper: #f2f5f9;
-  --paper-deep: #e8eef5;
+  color-scheme: light;
+
+  /* Paper, card and ink */
+  --paper: #fafafa;
+  --paper-deep: #f2f2f2;
   --surface: #ffffff;
-  --surface-soft: #f8fafc;
-  --ink: #12202f;
-  --ink-2: #33465a;
-  --ink-3: #56687c;
-  --line: #dbe4ee;
-  --line-soft: #e7edf4;
-  --line-strong: #bccbdb;
+  --surface-soft: #f2f2f2;
+  --surface-glass: rgba(250, 250, 250, 0.88);
+  --ink: #030303;
+  --ink-2: #404040;
+  --ink-3: #6e6e6e;
+  --line: #e4e4e4;
+  --line-soft: #eeeeee;
+  --line-strong: #cfcfcf;
 
-  /* Cobalt, cinnabar, jade */
-  --cobalt: #1d4f91;
-  --cobalt-strong: #163e76;
-  --cobalt-soft: #e6eef8;
-  --cobalt-wash: #f1f6fc;
-  --cinnabar: #bf3b2f;
-  --cinnabar-strong: #a22f24;
-  --cinnabar-soft: #f9e9e6;
-  --jade: #1c745c;
-  --jade-soft: #e4f1ec;
-  --amber: #9a5410;
-  --amber-soft: #faf0e2;
+  /* One blue action, one red mark, one yellow highlight, one green for good */
+  --gold: #f8c808;
+  --cobalt: #3476d8;
+  --cobalt-strong: #2868c7;
+  --cobalt-soft: rgba(52, 118, 216, 0.1);
+  --cobalt-wash: rgba(52, 118, 216, 0.05);
+  --cinnabar: #b91c1c;
+  --cinnabar-strong: #a83634;
+  --cinnabar-soft: rgba(185, 28, 28, 0.07);
+  --jade: #087868;
+  --jade-soft: rgba(8, 120, 104, 0.09);
+  --amber: #8a5a00;
+  --amber-soft: rgba(248, 200, 8, 0.2);
 
-  /* Tone colours */
-  --tone-0: #5b6b7c;
-  --tone-1: #1d4f91;
-  --tone-2: #1c745c;
-  --tone-3: #a1580f;
-  --tone-4: #bf3b2f;
+  /* Tone colours that stay readable on white */
+  --tone-0: #6e6e6e;
+  --tone-1: #2563eb;
+  --tone-2: #087868;
+  --tone-3: #a16207;
+  --tone-4: #b91c1c;
 
   /* Shape and depth */
-  --radius-lg: 20px;
-  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
   --radius-sm: 10px;
-  --shadow-card: 0 1px 2px rgba(18, 32, 47, 0.04), 0 16px 36px -26px rgba(18, 32, 47, 0.3);
-  --shadow-float: 0 2px 6px rgba(18, 32, 47, 0.06), 0 24px 48px -28px rgba(18, 32, 47, 0.38);
+  --shadow-card: 0 1px 2px rgba(3, 3, 3, 0.04), 0 12px 32px -26px rgba(3, 3, 3, 0.28);
+  --shadow-float: 0 28px 60px -24px rgba(3, 3, 3, 0.28), 0 0 0 1px rgba(3, 3, 3, 0.05);
+  --glow: 0 8px 20px -10px rgba(52, 118, 216, 0.5);
 
   /* Type */
-  --font-display: 'Newsreader Variable', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --font-display: 'Figtree Variable', 'IBM Plex Sans', system-ui, sans-serif;
   /* IBM Plex Sans carries every pinyin tone glyph cleanly, including the third-tone caron. */
   --font-pinyin: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
-  --font-ui: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-ui: 'Figtree Variable', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --font-script: 'Caveat Variable', 'Segoe Print', 'Comic Sans MS', cursive;
   --font-hanzi: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
 
-  --sidebar-width: 252px;
+  --sidebar-width: 264px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* --------------------------------------------------------------------------- */
@@ -98,7 +106,7 @@ body {
   font-size: 16px;
   line-height: 1.55;
   color: var(--ink);
-  background: var(--paper);
+  background-color: var(--paper);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -120,7 +128,7 @@ h1,
 h2,
 h3,
 h4 {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 ul,
@@ -154,14 +162,35 @@ svg {
 }
 
 ::selection {
-  background: #cfe0f5;
+  background: rgba(52, 118, 216, 0.2);
   color: var(--ink);
 }
 
 :focus-visible {
   outline: 2.5px solid var(--cobalt);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: rgba(3, 3, 3, 0.2);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(3, 3, 3, 0.36);
+  background-clip: padding-box;
 }
 
 :focus:not(:focus-visible) {
@@ -190,6 +219,10 @@ svg {
   line-height: 1;
 }
 
+.nowrap {
+  white-space: nowrap;
+}
+
 .tone-0 {
   color: var(--tone-0);
 }
@@ -207,23 +240,24 @@ svg {
 }
 
 .eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.4;
-  color: var(--cobalt);
+  letter-spacing: 0;
+  color: var(--ink-3);
 }
 
 .eyebrow--plain {
   color: var(--ink-3);
-  font-weight: 400;
+  font-weight: 600;
 }
 
 .pinyin-text {
   font-family: var(--font-pinyin);
   font-weight: 500;
   line-height: 1.3;
-  letter-spacing: -0.005em;
+  letter-spacing: 0;
 }
 
 .syl {
@@ -294,7 +328,7 @@ svg {
   position: relative;
   height: 6px;
   border-radius: 999px;
-  background: var(--cobalt-soft);
+  background: var(--surface-soft);
   overflow: hidden;
 }
 
@@ -318,13 +352,14 @@ svg {
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid transparent;
-  border-radius: 12px;
+  padding: 0 20px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
   font-family: var(--font-ui);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.2;
+  letter-spacing: -0.01em;
   text-align: center;
   text-decoration: none;
   white-space: nowrap;
@@ -346,28 +381,32 @@ svg {
 }
 
 .btn--primary {
-  background: var(--cobalt);
+  border-color: var(--cobalt-strong);
+  background: linear-gradient(180deg, #4a88e6 0%, var(--cobalt) 100%);
   color: #ffffff;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 12px 22px -16px rgba(29, 79, 145, 0.9);
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.12),
+    0 6px 14px -8px rgba(40, 104, 199, 0.6);
 }
 
 .btn--primary:hover {
-  background: var(--cobalt-strong);
+  background: linear-gradient(180deg, #3f7ee0 0%, var(--cobalt-strong) 100%);
   color: #ffffff;
 }
 
 .btn--secondary {
   background: var(--surface);
   color: var(--ink);
-  border-color: var(--line-strong);
+  border-color: var(--line);
+  box-shadow: 0 1px 2px rgba(3, 3, 3, 0.05);
 }
 
 .btn--secondary:hover {
-  border-color: var(--cobalt);
-  color: var(--cobalt);
-  background: var(--cobalt-wash);
+  border-color: var(--ink);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 3px 8px -3px rgba(3, 3, 3, 0.16);
 }
 
 .btn--ghost {
@@ -376,8 +415,8 @@ svg {
 }
 
 .btn--ghost:hover {
-  background: rgba(29, 79, 145, 0.07);
-  color: var(--cobalt);
+  background: var(--surface-soft);
+  color: var(--ink);
 }
 
 .btn--danger {
@@ -390,9 +429,9 @@ svg {
 }
 
 .btn--lg {
-  min-height: 50px;
-  padding: 0 22px;
-  border-radius: 13px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
   font-size: 16px;
 }
 
@@ -412,14 +451,14 @@ svg {
   gap: 6px;
   min-height: 36px;
   margin: 0;
-  padding: 4px 8px;
+  padding: 4px 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
   background: none;
   color: var(--cobalt);
   font-family: var(--font-ui);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.3;
   transition:
     background-color 0.15s var(--ease),
@@ -438,11 +477,11 @@ svg {
 
 .text-btn--quiet {
   color: var(--ink-3);
-  font-weight: 400;
+  font-weight: 600;
 }
 
 .text-btn--quiet:hover:not(:disabled) {
-  background: rgba(18, 32, 47, 0.06);
+  background: var(--surface-soft);
   color: var(--ink);
 }
 
@@ -454,7 +493,7 @@ svg {
   width: 42px;
   height: 42px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--surface);
   color: var(--ink-2);
   transition:
@@ -465,7 +504,7 @@ svg {
 
 .icon-btn:hover {
   border-color: var(--line-strong);
-  background: var(--cobalt-wash);
+  background: var(--surface-soft);
   color: var(--ink);
 }
 
@@ -519,9 +558,7 @@ svg {
 .seal--filled {
   background: var(--cinnabar);
   color: #fff8f4;
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 255, 255, 0.22),
-    0 8px 16px -12px rgba(162, 47, 36, 0.85);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.22);
 }
 
 .seal--outline {
@@ -550,7 +587,7 @@ svg {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(10, 20, 32, 0.44);
+  background: rgba(3, 3, 3, 0.36);
   animation: fade-in 0.16s ease-out both;
 }
 
@@ -558,7 +595,7 @@ svg {
   width: min(440px, 100%);
   padding: 26px 26px 22px;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 20px;
   background: var(--surface);
   box-shadow: var(--shadow-float);
   animation: dialog-in 0.2s var(--ease) both;
@@ -566,10 +603,10 @@ svg {
 
 .dialog__title {
   font-family: var(--font-display);
-  font-size: 27px;
-  font-weight: 560;
-  line-height: 1.12;
-  letter-spacing: -0.015em;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
 }
 
 .dialog__body {
@@ -603,10 +640,11 @@ svg {
 .toast {
   max-width: 100%;
   padding: 12px 18px;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--ink);
-  color: #f4f7fa;
+  color: #ffffff;
   font-size: 14.5px;
+  font-weight: 500;
   line-height: 1.45;
   box-shadow: var(--shadow-float);
   animation: toast-in 0.22s var(--ease) both;

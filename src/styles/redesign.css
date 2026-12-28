@@ -1,0 +1,825 @@
+/* ---------------------------------------------------------------------------
+   shēng · Modern tile system
+   Loaded last. A bright desk of rounded tiles, heavy black type, one blue
+   action, one red mark and one yellow highlight. The tile grid from the
+   Today hero is the signature detail.
+--------------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------------
+   1. Type
+--------------------------------------------------------------------------- */
+
+.page-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.page-date {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cinnabar);
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-lede {
+  color: var(--ink-2);
+}
+
+.eyebrow,
+.eyebrow--plain {
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-3);
+}
+
+.section-title {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.section-meta,
+.card-count,
+.daily-plan__time,
+.mission-card__kicker {
+  color: var(--ink-3);
+}
+
+.brand__word {
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+
+.section-title,
+.tile__title,
+.card-title,
+.empty-card__title,
+.daily-plan__title,
+.mission-hero__title--done,
+.mission-card__english,
+.detail-english {
+  font-family: var(--font-display);
+}
+
+/* ---------------------------------------------------------------------------
+   2. The room behind everything
+--------------------------------------------------------------------------- */
+
+.app-frame {
+  position: relative;
+  z-index: 1;
+}
+
+.app-main--onboarding {
+  position: relative;
+  z-index: 1;
+}
+
+.route-view {
+  animation: page-in 0.36s var(--ease) both;
+}
+
+/* ---------------------------------------------------------------------------
+   3. Cards and surfaces
+--------------------------------------------------------------------------- */
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.daily-plan {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+.daily-plan__step {
+  border-color: var(--line);
+  background: var(--paper);
+}
+
+.daily-plan__num {
+  border-radius: 9px;
+  background: var(--ink);
+  color: #ffffff;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.repair-card,
+.missed-review-card {
+  border-color: rgba(217, 169, 0, 0.55);
+  background: #fffbeb;
+}
+
+/* ---------------------------------------------------------------------------
+   4. Buttons and controls
+--------------------------------------------------------------------------- */
+
+.mission-hero__actions .btn--secondary {
+  border-color: #d9a900;
+  background: linear-gradient(180deg, #ffe45c 0%, var(--gold) 100%);
+  color: #241900;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 8px 18px -10px rgba(216, 166, 0, 0.7);
+}
+
+.mission-hero__actions .btn--secondary:hover {
+  border-color: #c99c00;
+  background: linear-gradient(180deg, #ffe97a 0%, #f0c106 100%);
+  color: #241900;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 10px 22px -10px rgba(216, 166, 0, 0.8);
+}
+
+.text-btn {
+  color: var(--cobalt);
+}
+
+.text-btn:hover:not(:disabled) {
+  background: var(--cobalt-soft);
+  color: var(--cobalt-strong);
+}
+
+.text-btn--quiet {
+  color: var(--ink-3);
+}
+
+.text-btn--quiet:hover:not(:disabled) {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.icon-btn {
+  border-color: var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink-2);
+}
+
+.icon-btn:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+input,
+textarea,
+select {
+  color-scheme: light;
+}
+
+/* ---------------------------------------------------------------------------
+   5. Sidebar (desktop)
+--------------------------------------------------------------------------- */
+
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+
+.brand__tagline {
+  color: var(--ink-3);
+}
+
+.sidebar__nav {
+  margin-top: 28px;
+}
+
+.nav-group__label {
+  margin: 20px 0 6px;
+  padding: 0 12px;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+.nav-link {
+  position: relative;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  font-weight: 600;
+  transition:
+    background-color 0.16s var(--ease),
+    color 0.16s var(--ease);
+}
+
+.nav-link:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.nav-link.is-active {
+  background: var(--ink);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.nav-link.is-active:hover {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.nav-link.is-active svg {
+  filter: none;
+  color: #ffffff;
+}
+
+.nav-link__meta {
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+}
+
+.nav-link.is-active .nav-link__meta {
+  color: rgba(255, 255, 255, 0.75);
+  opacity: 1;
+}
+
+.nav-link__badge {
+  background: var(--cinnabar);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.nav-link.is-active .nav-link__badge {
+  background: var(--gold);
+  color: #241900;
+}
+
+/* Week strip --------------------------------------------------------------- */
+
+.week-strip {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+}
+
+.week-strip__streak.is-lit {
+  color: var(--cinnabar);
+}
+
+.week-day__dot {
+  border-radius: 8px;
+  border-color: var(--line-strong);
+}
+
+.week-day.is-active .week-day__dot {
+  border-color: var(--cobalt);
+  background: var(--cobalt);
+  box-shadow: none;
+}
+
+.week-day.is-today .week-day__dot {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px rgba(52, 118, 216, 0.45);
+}
+
+.week-day.is-active.is-today .week-day__dot {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px rgba(52, 118, 216, 0.55);
+}
+
+.week-day.is-today .week-day__label {
+  color: var(--cobalt);
+}
+
+.sidebar__storage p {
+  color: var(--ink-3);
+}
+
+.skip-link {
+  background: var(--ink);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Mobile header and floating tab bar --------------------------------------- */
+
+@media (max-width: 1079px) {
+  .mobile-header {
+    background: var(--surface-glass);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(16px);
+  }
+
+  .mobile-header__due {
+    border: 1px solid transparent;
+    background: var(--cobalt-soft);
+    color: var(--cobalt-strong);
+    font-weight: 600;
+  }
+
+  .mobile-header__due:hover {
+    background: rgba(52, 118, 216, 0.16);
+  }
+
+  .mobile-nav {
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 12px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow:
+      0 1px 2px rgba(3, 3, 3, 0.06),
+      0 18px 40px -20px rgba(3, 3, 3, 0.35);
+    backdrop-filter: blur(18px);
+  }
+
+  .mobile-nav__link {
+    color: var(--ink-3);
+    border-radius: 16px;
+    font-weight: 600;
+  }
+
+  .mobile-nav__link:hover {
+    color: var(--ink);
+  }
+
+  .mobile-nav__link.is-active {
+    color: var(--ink);
+  }
+
+  .mobile-nav__link.is-active .mobile-nav__icon {
+    background: var(--surface-soft);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .mobile-nav__badge {
+    color: #ffffff;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   6. Today hero and the tile wall
+--------------------------------------------------------------------------- */
+
+.mission-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 364px;
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.mission-hero__bg {
+  display: none;
+}
+
+.mission-hero__kicker .eyebrow {
+  color: var(--ink-3);
+}
+
+.hanzi--hero {
+  color: var(--ink);
+  text-shadow: none;
+  font-variation-settings: normal;
+}
+
+.mission-hero__pinyin {
+  color: var(--cobalt);
+}
+
+.mission-hero__promise {
+  color: var(--ink-2);
+}
+
+.mission-hero .meta-row {
+  color: var(--ink-3);
+}
+
+.mission-hero .meta-row li + li::before {
+  color: var(--line-strong);
+}
+
+.mission-hero__title--done {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.mission-hero__stage-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.mission-hero__wall {
+  position: absolute;
+  inset: -32px -48px;
+  z-index: 0;
+  display: grid;
+  place-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mission-hero__stage {
+  position: relative;
+  z-index: 1;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow:
+    0 1px 2px rgba(3, 3, 3, 0.04),
+    0 22px 44px -24px rgba(3, 3, 3, 0.35);
+  backdrop-filter: none;
+}
+
+.tile-wall {
+  display: grid;
+  grid-template-columns: repeat(8, 48px);
+  grid-auto-rows: 48px;
+  gap: 10px;
+}
+
+.tile-wall__cell {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  font-family: var(--font-hanzi);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  animation: tile-rise 0.5s var(--ease) both;
+}
+
+.tile-wall__cell--empty {
+  border: 1.5px solid #ededed;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.tile-wall__cell--blue {
+  background: linear-gradient(180deg, #4a88e6 0%, var(--cobalt) 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 6px 12px -8px rgba(40, 104, 199, 0.6);
+}
+
+.tile-wall__cell--red {
+  background: linear-gradient(180deg, #d62828 0%, var(--cinnabar) 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 6px 12px -8px rgba(185, 28, 28, 0.5);
+}
+
+.tile-wall__cell--green {
+  background: linear-gradient(180deg, #0e947c 0%, var(--jade) 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 6px 12px -8px rgba(8, 120, 104, 0.5);
+}
+
+.tile-wall__cell--yellow {
+  background: linear-gradient(180deg, #ffe45c 0%, var(--gold) 100%);
+  color: #241900;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 6px 12px -8px rgba(216, 166, 0, 0.55);
+}
+
+.tile-wall__cell--ink {
+  background: linear-gradient(180deg, #2a2a2a 0%, var(--ink) 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 6px 12px -8px rgba(3, 3, 3, 0.45);
+}
+
+.hanzi-demo__frame {
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.practice-grid__border {
+  stroke: rgba(3, 3, 3, 0.34);
+}
+
+.practice-grid__line {
+  stroke: rgba(3, 3, 3, 0.15);
+}
+
+.practice-grid__line--dashed {
+  stroke: rgba(3, 3, 3, 0.1);
+}
+
+.stage-caption {
+  color: var(--ink-2);
+}
+
+.stage-caption .hanzi {
+  color: var(--ink);
+}
+
+.stage-note {
+  color: var(--ink-3);
+}
+
+.seal-row {
+  flex-wrap: wrap;
+}
+
+/* Seals -------------------------------------------------------------------- */
+
+.seal--filled {
+  background: linear-gradient(180deg, #d62828 0%, var(--cinnabar) 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.22),
+    0 6px 14px -8px rgba(185, 28, 28, 0.5);
+}
+
+.seal--outline {
+  border: 1.5px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.seal--pending {
+  border: 1.5px dashed var(--line-strong);
+  background: var(--surface-soft);
+  color: var(--ink-3);
+}
+
+/* Desk tiles --------------------------------------------------------------- */
+
+.today-desk {
+  margin-top: 40px;
+}
+
+.desk-grid {
+  gap: 16px;
+}
+
+.tile {
+  border-radius: var(--radius-lg);
+  transition:
+    transform 0.22s var(--ease),
+    border-color 0.22s var(--ease),
+    box-shadow 0.22s var(--ease);
+  animation: rise-in 0.45s var(--ease) both;
+}
+
+.desk-grid .tile:nth-child(1) { animation-delay: 0.03s; }
+.desk-grid .tile:nth-child(2) { animation-delay: 0.07s; }
+.desk-grid .tile:nth-child(3) { animation-delay: 0.11s; }
+.desk-grid .tile:nth-child(4) { animation-delay: 0.15s; }
+.desk-grid .tile:nth-child(5) { animation-delay: 0.19s; }
+
+.tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow:
+    0 1px 2px rgba(3, 3, 3, 0.04),
+    0 22px 36px -26px rgba(3, 3, 3, 0.35);
+}
+
+.tile__title {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.tile__body {
+  color: var(--ink-2);
+}
+
+.stat-number {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--cobalt);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile__stat--quiet svg {
+  color: var(--jade);
+}
+
+/* ---------------------------------------------------------------------------
+   7. Shared pieces across rooms
+--------------------------------------------------------------------------- */
+
+.pill {
+  border: 1px solid transparent;
+  font-weight: 600;
+}
+
+.pill--cobalt {
+  background: var(--cobalt-soft);
+  color: var(--cobalt-strong);
+}
+
+.pill--jade {
+  border-color: rgba(8, 120, 104, 0.2);
+  background: var(--jade-soft);
+  color: var(--jade);
+}
+
+.progress-track {
+  background: var(--surface-soft);
+}
+
+.progress-track__fill {
+  background: var(--cobalt);
+  box-shadow: none;
+}
+
+.back-link {
+  color: var(--ink-2);
+}
+
+.back-link:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.mission-card {
+  transition:
+    transform 0.22s var(--ease),
+    border-color 0.22s var(--ease),
+    box-shadow 0.22s var(--ease);
+  animation: rise-in 0.45s var(--ease) both;
+}
+
+.mission-list .mission-card:nth-child(1) { animation-delay: 0.02s; }
+.mission-list .mission-card:nth-child(2) { animation-delay: 0.06s; }
+.mission-list .mission-card:nth-child(3) { animation-delay: 0.1s; }
+.mission-list .mission-card:nth-child(4) { animation-delay: 0.14s; }
+.mission-list .mission-card:nth-child(5) { animation-delay: 0.18s; }
+.mission-list .mission-card:nth-child(6) { animation-delay: 0.22s; }
+
+.mission-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow:
+    0 1px 2px rgba(3, 3, 3, 0.04),
+    0 22px 36px -28px rgba(3, 3, 3, 0.35);
+}
+
+.mission-card.is-next {
+  border-color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--ink),
+    0 18px 34px -26px rgba(3, 3, 3, 0.4);
+}
+
+.mission-card__link:hover .mission-card__hanzi {
+  color: var(--cobalt);
+}
+
+.mission-card__english {
+  color: var(--ink-2);
+}
+
+.course-meter {
+  border-radius: var(--radius-lg);
+}
+
+/* Dialog and toast ---------------------------------------------------------- */
+
+.dialog-backdrop {
+  background: rgba(3, 3, 3, 0.36);
+  backdrop-filter: blur(6px);
+}
+
+.dialog {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+
+.dialog__body {
+  color: var(--ink-2);
+}
+
+.toast {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  background: var(--ink);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 20px 44px -18px rgba(3, 3, 3, 0.55);
+}
+
+/* Solid fills --------------------------------------------------------------- */
+
+.glossary-filter.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.onboarding__dot.is-current {
+  border-color: transparent;
+  background: var(--cobalt);
+  color: #ffffff;
+}
+
+.mic-btn,
+.call-mic,
+.gym__play,
+.speak-btn--solid {
+  border-color: var(--cobalt-strong);
+  background: linear-gradient(180deg, #4a88e6 0%, var(--cobalt) 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.12),
+    0 14px 28px -14px rgba(40, 104, 199, 0.7);
+}
+
+.translate-say-btn:hover:not(:disabled),
+.story-line__play.is-playing {
+  background: var(--cobalt);
+  color: #ffffff;
+}
+
+/* Text that sits inside the dark call room ---------------------------------- */
+
+.call-subtitles__hanzi {
+  color: #ffd84d;
+}
+
+.missed-review-card {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------------------
+   8. Motion
+--------------------------------------------------------------------------- */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tile-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .mission-hero__wall {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .mission-card,
+  .tile-wall__cell {
+    animation: none;
+  }
+}

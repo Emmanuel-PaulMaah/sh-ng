@@ -10,8 +10,10 @@ import {
   type ReadTarget,
   type SpeechScoreResult,
 } from '../lib/pronunciation';
+import { useMicTone } from '../lib/useMicTone';
 import { FallbackRecorder } from './FallbackRecorder';
 import { SpeechScore } from './SpeechScore';
+import { MicToneFeedback } from './ToneFeedback';
 
 type SayStatus = 'idle' | 'listening' | 'checking' | 'error';
 
@@ -25,6 +27,7 @@ interface TranslateSayProps {
  */
 export function TranslateSay({ target }: TranslateSayProps) {
   const [open, setOpen] = useState(false);
+  const tone = useMicTone();
   const [fallback, setFallback] = useState(() => !isRecognitionSupported());
   const [status, setStatus] = useState<SayStatus>('idle');
   const [interim, setInterim] = useState('');
@@ -60,6 +63,7 @@ export function TranslateSay({ target }: TranslateSayProps) {
     setResult(null);
     setSelfRated(false);
     setStatus('listening');
+    tone.begin();
 
     const controller = listenMandarin({
       onInterim: (text) => {
@@ -68,6 +72,7 @@ export function TranslateSay({ target }: TranslateSayProps) {
       onFinal: (alternatives) => {
         if (!mountedRef.current) return;
         setStatus('checking');
+        tone.finish({ hanzi: targetRef.current.hanzi, pinyin: targetRef.current.pinyin });
         void scoreSpeech(alternatives, [targetRef.current])
           .then((scored) => {
             if (!mountedRef.current) return;
@@ -87,6 +92,7 @@ export function TranslateSay({ target }: TranslateSayProps) {
       onError: (message, code) => {
         if (!mountedRef.current || code === 'aborted') return;
         controllerRef.current = null;
+        tone.reset();
         setInterim('');
         setErrorMessage(message);
         setStatus('error');
@@ -101,6 +107,7 @@ export function TranslateSay({ target }: TranslateSayProps) {
   const switchToFallback = () => {
     controllerRef.current?.abort();
     controllerRef.current = null;
+    tone.reset();
     setInterim('');
     setErrorMessage('');
     setStatus('idle');
@@ -180,7 +187,7 @@ export function TranslateSay({ target }: TranslateSayProps) {
                   <p>Your browser cannot score this phrase. Compare your recording with the model whenever you like.</p>
                 </div>
               ) : (
-                <FallbackRecorder hanzi={target.hanzi} onAccepted={acceptSelfRated} />
+                <FallbackRecorder hanzi={target.hanzi} onAccepted={acceptSelfRated} toneTarget={target} />
               )}
             </>
           ) : status === 'error' ? (
@@ -234,6 +241,12 @@ export function TranslateSay({ target }: TranslateSayProps) {
                   <strong>Tap Say it and repeat the phrase</strong>
                   <span>Listen to the model first if you need to.</span>
                 </p>
+              ) : null}
+
+              {status === 'idle' && tone.phase !== 'idle' ? (
+                <div className="ai-tone">
+                  <MicToneFeedback tone={tone} />
+                </div>
               ) : null}
 
               {!busy ? (

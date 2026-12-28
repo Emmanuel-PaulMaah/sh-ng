@@ -6,7 +6,9 @@ A compact, free web app for learning Mandarin Chinese from English: pinyin and t
 stroke-order character writing, pronunciation feedback, everyday-concept missions,
 a scripted speaking call with an illustrated tutor, graded stories you can read
 or read aloud, and an English-to-Mandarin translator that shows characters, pinyin,
-and speaks the result. No accounts, no server, no API keys. Progress lives in your browser.
+and speaks the result. No accounts, no server, and no tracking. An optional Gemini or Groq
+API key can be saved in the browser to add AI translations with word breakdowns and tips.
+Progress lives in your browser.
 
 ## Run it
 
@@ -85,8 +87,20 @@ npm run fetch-assets # re-download Hanzi stroke data + font subsets if content c
   the phrase into the microphone and get the same character-by-character pronunciation score
   used in missions and stories. Without speech recognition, it offers record-and-compare.
   Sentences from the course and a curated everyday phrasebook resolve offline from the built-in
-  index; anything else is sent to Google Translate while online (no key or account). Recent
-  translations are saved in `localStorage` and can be replayed with one tap.
+  index; anything else goes to a saved Gemini or Groq key (natural spoken Mandarin, word-by-word
+  breakdown, and a short tip) or falls back to Google Translate while online (no key or account).
+  Recent translations are saved in `localStorage` and can be replayed with one tap.
+- **Optional AI tutor** — add a free Gemini and/or Groq API key in More → Settings. Keys live
+  only in `localStorage` on this device; pick which provider to try first. The other provider is
+  the fallback. With no key, every feature works as before. AI adds: translator breakdowns and
+  tips; an audio tone check from the same recording on every mic attempt (lesson speak step,
+  translate say-it, read-aloud, call turns, and the record-and-compare fallback) when a Gemini
+  key is saved; extra tips after weak-sound
+  drills; feedback on your own grammar sentences; and three fresh example sentences per grammar
+  lesson. See `docs/ai-teaching-plan.md` for the full teaching plan and status.
+- **Weak sounds drills** — in the Pinyin Lab, six-round listening drills on tones and tricky
+  consonant pairs (zh/z, ch/c, sh/s, j/q, x/q, n/l) chosen from the buckets you miss most.
+  Results are saved in `progress.drillRecords`; the engine works offline.
 - **Glossary** — a flip-card dictionary of every character, word, and phrase from the
   missions, stories, and call scripts. Search by Chinese, pinyin, or English; filter by
   characters, words, or phrases; choose a deck (all, bookmarked, still learning, known);

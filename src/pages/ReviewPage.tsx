@@ -36,7 +36,6 @@ export function ReviewPage() {
   return (
     <div className="page page--narrow page--review">
       <header className="page-head">
-        <p className="eyebrow">Spaced review</p>
         <h1 className="page-title">Review</h1>
         <p className="page-lede">
           Words you meet come back on a schedule: ten minutes later, then after a day, three days, a week, two weeks,
@@ -167,7 +166,7 @@ export function ReviewPage() {
           <p className="review-empty__body">
             {learned === 0
               ? 'Finish a mission and its words land here ten minutes later. From there the gaps grow: a day, three days, a week, a month.'
-              : `${nextDueAt ? `Your next word comes back ${formatDueAt(nextDueAt, now)}. ` : ''}You can wait for the schedule, or practice the ${learned} words you've met whenever you like.`}
+              : `${nextDueAt ? `Your next word comes back ${formatDueAt(nextDueAt, now)}. ` : ''}You can wait for the schedule, or practice the ${learned} words you've learned whenever you like.`}
           </p>
           <div className="review-empty__actions">
             {learned === 0 ? (
@@ -287,7 +286,7 @@ export function ReviewPage() {
       </section>
 
       <p className="today-footnote">
-        Review draws only from words you&rsquo;ve met. Your schedule is stored in this browser, not on a server.
+        Review draws only from words you&rsquo;ve learned. Your schedule is stored in this browser, not on a server.
       </p>
     </div>
   );

@@ -23,6 +23,7 @@ import {
   markBackupMade,
   rateGlossary as rateGlossaryEntry,
   recordCall,
+  recordDrillResults,
   recordGrammar,
   recordStory,
   recordToneGym,
@@ -36,6 +37,7 @@ import {
   type Progress,
   type SpokenRoundInput,
 } from './progress';
+import type { DrillResult } from './drills';
 import type { SavedSession, StepResult } from './types';
 
 interface ProgressContextValue {
@@ -47,6 +49,7 @@ interface ProgressContextValue {
   clearSavedSession: () => void;
   addToReview: (itemIds: readonly string[]) => number;
   saveToneGym: (score: number, total: number) => void;
+  saveDrillResults: (results: readonly DrillResult[]) => void;
   saveCall: (callId: string, input: SpokenRoundInput) => void;
   saveStory: (storyId: string, input: SpokenRoundInput) => void;
   toggleBookmark: (entryId: string) => void;
@@ -120,6 +123,14 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const saveToneGym = useCallback(
     (score: number, total: number) => {
       commit(recordToneGym(ref.current, score, total));
+    },
+    [commit],
+  );
+
+  const saveDrillResults = useCallback(
+    (results: readonly DrillResult[]) => {
+      if (!results.length) return;
+      commit(recordDrillResults(ref.current, results));
     },
     [commit],
   );
@@ -215,6 +226,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       clearSavedSession,
       addToReview,
       saveToneGym,
+      saveDrillResults,
       saveCall,
       saveStory,
       toggleBookmark,
@@ -237,6 +249,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       clearSavedSession,
       addToReview,
       saveToneGym,
+      saveDrillResults,
       saveCall,
       saveStory,
       toggleBookmark,

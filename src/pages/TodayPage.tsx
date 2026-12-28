@@ -3,11 +3,8 @@ import {
   AudioLines,
   BookOpen,
   CheckCircle2,
-  Ear,
   PhoneCall,
   PlayCircle,
-  Repeat2,
-  Sparkles,
   Wrench,
 } from 'lucide-react';
 import { ALL_ITEMS, MISSIONS, countActivities, estimateMinutes } from '../data/course';
@@ -32,6 +29,7 @@ import { formatLongDate, pluralize } from '../lib/format';
 import { REVIEW_MODE_LABEL, sessionSpecHref } from '../lib/sessionSpec';
 import { HanziDemo } from '../components/HanziDemo';
 import { PinyinText } from '../components/PinyinText';
+import { TileWall } from '../components/TileWall';
 import { Seal } from '../components/Seal';
 import { WeekStrip } from '../components/Shell';
 
@@ -133,20 +131,20 @@ export function TodayPage() {
   return (
     <div className="page page--today">
       <header className="page-head">
-        <p className="eyebrow">{formatLongDate()}</p>
-        <h1 className="page-title">Today</h1>
+        <div className="page-head__row">
+          <h1 className="page-title">Today</h1>
+          <p className="page-date">{formatLongDate()}</p>
+        </div>
         <p className="page-lede">
           {allDone
-            ? `All ${MISSIONS.length} missions are met. A short review keeps the sounds warm.`
+            ? `All ${MISSIONS.length} missions are complete. A short review keeps the sounds warm.`
             : 'A few minutes of sound is a full lesson. Start where you left off.'}
         </p>
       </header>
 
       <section className="card daily-plan" aria-labelledby="daily-plan-title">
         <div className="daily-plan__head">
-          <p className="eyebrow eyebrow--plain">
-            <Sparkles size={14} aria-hidden="true" /> Today&rsquo;s plan
-          </p>
+          <p className="eyebrow eyebrow--plain">Today&rsquo;s plan</p>
           <span className="daily-plan__time">About {planMinutes} min</span>
         </div>
         <h2 id="daily-plan-title" className="daily-plan__title">
@@ -248,15 +246,18 @@ export function TodayPage() {
             </div>
           </div>
 
-          <div className="mission-hero__stage">
-            <div className="stage-frame">
-              <HanziDemo char={heroChar} ariaLabel={`Stroke order for ${heroChar}`}>
-                <span className="stage-caption">
-                  You&rsquo;ll write <span className="hanzi">{heroChar}</span>
-                </span>
-              </HanziDemo>
+          <div className="mission-hero__stage-wrap">
+            <TileWall className="mission-hero__wall" />
+            <div className="mission-hero__stage">
+              <div className="stage-frame">
+                <HanziDemo char={heroChar} ariaLabel={`Stroke order for ${heroChar}`}>
+                  <span className="stage-caption">
+                    You&rsquo;ll write <span className="hanzi">{heroChar}</span>
+                  </span>
+                </HanziDemo>
+              </div>
+              <p className="stage-note">Watch the strokes, then draw them yourself inside the mission.</p>
             </div>
-            <p className="stage-note">Watch the strokes, then draw them yourself inside the mission.</p>
           </div>
         </section>
       ) : (
@@ -291,13 +292,16 @@ export function TodayPage() {
               </button>
             </div>
           </div>
-          <div className="mission-hero__stage">
-            <div className="stage-frame">
-              <HanziDemo char="谢" ariaLabel="Stroke order for 谢">
-                <span className="stage-caption">
-                  <span className="hanzi">谢谢</span> for learning
-                </span>
-              </HanziDemo>
+          <div className="mission-hero__stage-wrap">
+            <TileWall className="mission-hero__wall" />
+            <div className="mission-hero__stage">
+              <div className="stage-frame">
+                <HanziDemo char="谢" ariaLabel="Stroke order for 谢">
+                  <span className="stage-caption">
+                    <span className="hanzi">谢谢</span> for learning
+                  </span>
+                </HanziDemo>
+              </div>
             </div>
           </div>
         </section>
@@ -309,16 +313,13 @@ export function TodayPage() {
             On the desk
           </h2>
           <span className="section-meta">
-            {learned} of {ALL_ITEMS.length} words met
+            {learned} of {ALL_ITEMS.length} words learned
           </span>
         </div>
 
         <div className="desk-grid">
           <article className="tile tile--wide card">
             <div className="tile__top">
-              <span className="tile__icon" aria-hidden="true">
-                <PhoneCall size={19} />
-              </span>
               <h3 className="tile__title">Call 小满</h3>
             </div>
             <p className="tile__stat">
@@ -337,10 +338,10 @@ export function TodayPage() {
               )}
             </p>
             <p className="tile__body">
-              A scripted call with an illustrated tutor: hear her line, say yours, and see each character the browser
-              caught. Greetings, teahouse, restaurant, new friend.
+              Four short role-plays with a scripted tutor. Say your line and see which characters the browser
+              caught.
             </p>
-            <button type="button" className="btn btn--primary btn--block" onClick={() => navigate('/call')}>
+            <button type="button" className="btn btn--secondary btn--block" onClick={() => navigate('/call')}>
               <PhoneCall size={17} aria-hidden="true" />
               {callsTaken > 0 ? 'Open the call studio' : 'Call 小满'}
             </button>
@@ -348,9 +349,6 @@ export function TodayPage() {
 
           <article className="tile tile--wide card">
             <div className="tile__top">
-              <span className="tile__icon" aria-hidden="true">
-                <BookOpen size={19} />
-              </span>
               <h3 className="tile__title">Stories</h3>
             </div>
             <p className="tile__stat">
@@ -358,8 +356,8 @@ export function TodayPage() {
               <span>of {STORIES.length} stories read aloud</span>
             </p>
             <p className="tile__body">
-              Six graded pieces with pinyin, English, glossary and quick comprehension checks. Read along, or read
-              aloud sentence by sentence and hear what landed.
+              Six graded pieces with pinyin, English, and quick comprehension checks. Read along, or read aloud
+              sentence by sentence.
               {bestStoryScore !== null ? ` Best first-read average: ${bestStoryScore}%.` : ''}
             </p>
             <button type="button" className="btn btn--secondary btn--block" onClick={() => navigate('/stories')}>
@@ -370,9 +368,6 @@ export function TodayPage() {
 
           <article className="tile card">
             <div className="tile__top">
-              <span className="tile__icon" aria-hidden="true">
-                <Repeat2 size={19} />
-              </span>
               <h3 className="tile__title">Review</h3>
             </div>
             {due > 0 ? (
@@ -384,7 +379,7 @@ export function TodayPage() {
                 <p className="tile__body">
                   A two-minute recall check. Get a word right and it moves further out on the calendar.
                 </p>
-                <button type="button" className="btn btn--primary btn--block" onClick={() => navigate('/review')}>
+                <button type="button" className="btn btn--secondary btn--block" onClick={() => navigate('/review')}>
                   Review {pluralize(due, 'word')}
                   <ArrowRight size={17} aria-hidden="true" />
                 </button>
@@ -423,9 +418,6 @@ export function TodayPage() {
 
           <article className="tile card">
             <div className="tile__top">
-              <span className="tile__icon" aria-hidden="true">
-                <Ear size={19} />
-              </span>
               <h3 className="tile__title">Tone Gym</h3>
             </div>
             <p className="tile__stat">
@@ -453,9 +445,6 @@ export function TodayPage() {
 
           <article className="tile card">
             <div className="tile__top">
-              <span className="tile__icon" aria-hidden="true">
-                <AudioLines size={19} />
-              </span>
               <h3 className="tile__title">Pinyin lab</h3>
             </div>
             <p className="tile__stat">
@@ -481,7 +470,7 @@ export function TodayPage() {
       <section className="card mobile-week" aria-label="Your week">
         <WeekStrip progress={progress} />
         <p className="mobile-week__note">
-          {learned} of {ALL_ITEMS.length} words met · {streak > 0 ? `${streak}-day streak` : 'no streak yet'}
+          {learned} of {ALL_ITEMS.length} words learned · {streak > 0 ? `${streak}-day streak` : 'no streak yet'}
         </p>
       </section>
 

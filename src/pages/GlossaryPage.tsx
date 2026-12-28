@@ -134,12 +134,10 @@ export function GlossaryPage() {
   return (
     <div className="page page--glossary" ref={pageRef}>
       <header className="page-head">
-        <p className="eyebrow">Glossary</p>
         <h1 className="page-title">Words to keep</h1>
         <p className="page-lede">
-          Every character, word, and phrase from the course and the stories, on flip cards. Read the Chinese, say
-          it aloud, then flip the card to check the pinyin and English. Bookmark cards or mark the ones you are
-          still learning.
+          Every character, word, and phrase from the course and stories, on flip cards. Read the Chinese, say it
+          aloud, then flip to check pinyin and English. Bookmark cards or mark the ones you are still learning.
         </p>
       </header>
 

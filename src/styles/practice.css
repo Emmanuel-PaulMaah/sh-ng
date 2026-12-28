@@ -184,12 +184,12 @@
 
 .speak-result--success {
   border-color: #c8e3d8;
-  background: #f3faf7;
+  background: var(--jade-soft);
 }
 
 .speak-result--wrong {
   border-color: #f0d0ca;
-  background: #fdf5f3;
+  background: var(--cinnabar-soft);
 }
 
 .speak-result__head {
@@ -231,7 +231,7 @@
   gap: 9px;
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid #dbe7f5;
+  border: 1px solid var(--line);
   border-radius: 13px;
   background: var(--cobalt-wash);
   font-size: 13.5px;

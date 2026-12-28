@@ -13,7 +13,7 @@
   padding: 18px 22px 16px;
   margin-bottom: 22px;
   background: var(--cobalt-wash);
-  border-color: #d6e3f3;
+  border-color: var(--line);
   box-shadow: none;
 }
 
@@ -383,7 +383,7 @@
   padding: 16px 20px 18px;
   border: 1px solid #efd3cf;
   border-radius: var(--radius-md);
-  background: #fdf7f5;
+  background: var(--cinnabar-soft);
 }
 
 .lesson-trap__label {
@@ -831,12 +831,12 @@
   width: 30px;
   height: 30px;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--surface-glass);
   color: var(--cobalt-strong);
 }
 
 .flip-card__speak.speak-btn:hover {
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .glossary-footnote {

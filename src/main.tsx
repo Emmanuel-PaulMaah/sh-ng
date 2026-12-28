@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/newsreader/wght.css';
-import '@fontsource-variable/newsreader/wght-italic.css';
+import '@fontsource-variable/figtree/wght.css';
+import '@fontsource-variable/caveat/wght.css';
 import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
 import '@fontsource/ibm-plex-sans/600.css';
@@ -17,6 +17,7 @@ import './styles/room.css';
 import './styles/reference.css';
 import './styles/translate.css';
 import './styles/improve.css';
+import './styles/redesign.css';
 import App from './App';
 
 const container = document.getElementById('root');

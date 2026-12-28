@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CheckCircle2, CircleAlert, LoaderCircle, Mic, Square } from 'lucide-react';
+import { useMicTone } from '../lib/useMicTone';
+import { MicToneFeedback } from './ToneFeedback';
 
 interface FallbackRecorderProps {
   hanzi: string;
   onAccepted: () => void;
+  /** Target for the optional AI tone check; the same recording is reused, never recorded twice. */
+  toneTarget?: { hanzi: string; pinyin: string };
   /** Optional custom review prompt; defaults to comparing with the model for `hanzi`. */
   prompt?: ReactNode;
 }
@@ -15,10 +19,15 @@ type RecorderMode = 'idle' | 'starting' | 'recording' | 'review' | 'error';
  * The learner records themselves, plays it back next to the model, and marks
  * the attempt as practiced. Nothing is uploaded.
  */
-export function FallbackRecorder({ hanzi, onAccepted, prompt }: FallbackRecorderProps) {
+export function FallbackRecorder({ hanzi, onAccepted, toneTarget, prompt }: FallbackRecorderProps) {
   const [mode, setMode] = useState<RecorderMode>('idle');
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
+  const tone = useMicTone();
+  const toneCheckRef = useRef(tone.check);
+  toneCheckRef.current = tone.check;
+  const toneTargetRef = useRef(toneTarget);
+  toneTargetRef.current = toneTarget;
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -65,6 +74,7 @@ export function FallbackRecorder({ hanzi, onAccepted, prompt }: FallbackRecorder
   const startRecording = async () => {
     clearTimer();
     setError('');
+    tone.reset();
     if (urlRef.current) {
       URL.revokeObjectURL(urlRef.current);
       urlRef.current = '';
@@ -102,6 +112,8 @@ export function FallbackRecorder({ hanzi, onAccepted, prompt }: FallbackRecorder
           setUrl(urlRef.current);
           setMode('review');
         }
+        const target = toneTargetRef.current;
+        if (blob.size > 0 && target) toneCheckRef.current(blob, target);
       };
 
       recorder.start();
@@ -163,6 +175,7 @@ export function FallbackRecorder({ hanzi, onAccepted, prompt }: FallbackRecorder
             Record again
           </button>
         </div>
+        <MicToneFeedback tone={tone} />
       </div>
     );
   }

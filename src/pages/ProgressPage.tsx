@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, ChartNoAxesColumn, Mic, PenLine, Repeat2, Headphones, BookOpen } from 'lucide-react';
+import { ArrowRight, CalendarDays, ChartNoAxesColumn, Repeat2 } from 'lucide-react';
 import { getItem } from '../data/course';
 import { formatPercent, formatShortDate, pluralize } from '../lib/format';
 import {
@@ -28,17 +28,16 @@ export function ProgressPage() {
   const streak = getStreak(progress, now);
   const next = nextMission(progress);
   const skillRows = [
-    { label: 'Heard', count: skills.hear, icon: Headphones, hint: 'listening and pinyin checks' },
-    { label: 'Read', count: skills.read, icon: BookOpen, hint: 'met or read correctly' },
-    { label: 'Written', count: skills.write, icon: PenLine, hint: 'traced stroke by stroke' },
-    { label: 'Spoken', count: skills.speak, icon: Mic, hint: 'said out loud' },
+    { label: 'Heard', count: skills.hear, hint: 'listening and pinyin checks' },
+    { label: 'Read', count: skills.read, hint: 'learned or read correctly' },
+    { label: 'Written', count: skills.write, hint: 'traced stroke by stroke' },
+    { label: 'Spoken', count: skills.speak, hint: 'said out loud' },
   ];
   const maxSkill = Math.max(1, skills.met);
 
   return (
     <div className="page page--progress">
       <header className="page-head">
-        <p className="eyebrow">Your progress</p>
         <h1 className="page-title">How it is going</h1>
         <p className="page-lede">
           A plain view of your week, your words, and the skills you have used. Everything here stays in this browser.
@@ -68,7 +67,7 @@ export function ProgressPage() {
           <span className="progress-stat__sub">{streak === 1 ? 'day in a row' : 'days in a row'}</span>
         </article>
         <article className="card progress-stat">
-          <span className="progress-stat__label">Words met</span>
+          <span className="progress-stat__label">Words learned</span>
           <span className="progress-stat__value">{skills.met}</span>
           <span className="progress-stat__sub">{due > 0 ? `${pluralize(due, 'word')} ready now` : 'nothing due right now'}</span>
         </article>
@@ -152,18 +151,14 @@ export function ProgressPage() {
             <h2 id="skills-title" className="section-title section-title--sm">
               Words by skill
             </h2>
-            <span className="section-meta">Out of {skills.met} met</span>
+            <span className="section-meta">Out of {skills.met} learned</span>
           </div>
           <ul className="skills-list">
             {skillRows.map((row) => {
-              const Icon = row.icon;
               return (
                 <li key={row.label} className="skill-row">
                   <span className="skill-row__head">
-                    <span className="skill-row__label">
-                      <Icon size={15} aria-hidden="true" />
-                      {row.label}
-                    </span>
+                    <span className="skill-row__label">{row.label}</span>
                     <span className="skill-row__count">{row.count}</span>
                   </span>
                   <span className="skill-row__bar" aria-hidden="true">

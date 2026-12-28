@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, CheckCircle2, Ear, PenLine, Mic } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { CHARACTER_INFO, getItem } from '../data/course';
 import { useProgress } from '../lib/ProgressContext';
 import { navigate } from '../lib/router';
@@ -61,7 +61,6 @@ export function OnboardingPage() {
 
       {stage === 'intro' ? (
         <section className="onboarding__card card" aria-labelledby="onboarding-title">
-          <p className="eyebrow">One word. Hear it. Say it. Write it.</p>
           <h1 id="onboarding-title" className="onboarding__title">
             Your first word in Mandarin
           </h1>
@@ -87,20 +86,10 @@ export function OnboardingPage() {
             <span className="tone-0" lang="zh-Latn-pinyin">ma <small>light</small></span>
           </div>
 
-          <ul className="onboarding__tips">
-            <li>
-              <Ear size={16} aria-hidden="true" />
-              <span>The coloured marks show the tone: how your voice rises or falls.</span>
-            </li>
-            <li>
-              <Mic size={16} aria-hidden="true" />
-              <span>You do not need a perfect accent. If the mic is blocked, record and compare.</span>
-            </li>
-            <li>
-              <PenLine size={16} aria-hidden="true" />
-              <span>Then trace one character stroke by stroke.</span>
-            </li>
-          </ul>
+          <p className="onboarding__note">
+            The coloured marks show the tone: how your voice rises or falls. You do not need a perfect accent. If
+            the mic is blocked, record and compare.
+          </p>
 
           <div className="onboarding__actions">
             <button type="button" className="btn btn--primary btn--lg" onClick={() => setStage('speak')}>
@@ -118,7 +107,6 @@ export function OnboardingPage() {
       {stage === 'done' ? (
         <section className="onboarding__card onboarding__card--done card" aria-labelledby="onboarding-done-title">
           <Seal char="好" tone="filled" size={72} label="First word complete" />
-          <p className="eyebrow">First win</p>
           <h1 id="onboarding-done-title" className="onboarding__title">
             You can say <span className="hanzi" lang="zh-Hans">{HELLO.hanzi}</span>.
           </h1>

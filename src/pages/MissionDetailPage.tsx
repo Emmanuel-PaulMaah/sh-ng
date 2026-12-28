@@ -9,7 +9,7 @@ import {
   Mic,
   PenLine,
 } from 'lucide-react';
-import { MISSION_BY_ID, CHARACTER_INFO } from '../data/course';
+import { MISSION_BY_ID, MISSIONS, CHARACTER_INFO } from '../data/course';
 import { formatPercent, pluralize } from '../lib/format';
 import { useProgress } from '../lib/ProgressContext';
 import { navigate } from '../lib/router';
@@ -65,7 +65,7 @@ export function MissionDetailPage({ missionId }: { missionId: string }) {
       <header className="detail-head">
         <Seal char={mission.numeral} tone={done ? 'filled' : 'outline'} size={60} className="detail-head__seal" />
         <div className="detail-head__text">
-          <p className="eyebrow">Mission {mission.number} of 5</p>
+          <p className="eyebrow">Mission {mission.number} of {MISSIONS.length}</p>
           <h1 className="detail-title">
             <span className="hanzi" lang="zh-Hans">
               {mission.title}

@@ -2,6 +2,8 @@ import { ALL_ITEMS, CHARACTER_INFO, MISSIONS, type Mission } from '../data/cours
 import { CALLS } from '../data/calls';
 import { GRAMMAR_LESSONS } from '../data/grammar';
 import { STORIES } from '../data/stories';
+import type { DrillRecord, DrillRecords, DrillResult } from './drills';
+import { applyDrillResults } from './drills';
 import type { SavedSession, StepResult } from './types';
 
 export interface SrsRecord {
@@ -74,6 +76,8 @@ export interface Progress {
   completed: Record<string, MissionCompletion>;
   activity: Record<string, DayActivity>;
   toneGymBest: number | null;
+  /** Accuracy by weak-sound bucket from the Pinyin Lab drills. */
+  drillRecords: DrillRecords;
   calls: Record<string, CallCompletion>;
   stories: Record<string, StoryCompletion>;
   onboardingDone: boolean;
@@ -111,6 +115,7 @@ export function emptyProgress(): Progress {
     completed: {},
     activity: {},
     toneGymBest: null,
+    drillRecords: {},
     calls: {},
     stories: {},
     onboardingDone: false,
@@ -163,6 +168,7 @@ export function normalizeProgress(input: unknown): Progress | null {
     completed: objectOr(source.completed, base.completed),
     activity: objectOr(source.activity, base.activity),
     toneGymBest: typeof source.toneGymBest === 'number' ? source.toneGymBest : null,
+    drillRecords: normalizeDrillRecords(source.drillRecords),
     calls: objectOr(source.calls, base.calls),
     stories: objectOr(source.stories, base.stories),
     onboardingDone: Boolean(source.onboardingDone),
@@ -492,6 +498,24 @@ export function applyReviewSession(
   return next;
 }
 
+function normalizeDrillRecords(value: unknown): DrillRecords {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const output: DrillRecords = {};
+  for (const [key, raw] of Object.entries(value as Record<string, unknown>)) {
+    if (!raw || typeof raw !== 'object') continue;
+    const record = raw as Partial<DrillRecord>;
+    const attempts = Number(record.attempts);
+    const correct = Number(record.correct);
+    if (!Number.isFinite(attempts) || !Number.isFinite(correct) || attempts <= 0) continue;
+    output[key] = {
+      attempts: Math.round(attempts),
+      correct: Math.max(0, Math.round(correct)),
+      lastAt: typeof record.lastAt === 'number' ? record.lastAt : 0,
+    };
+  }
+  return output;
+}
+
 export function recordToneGym(
   progress: Progress,
   score: number,
@@ -501,6 +525,19 @@ export function recordToneGym(
   const next = cloneProgress(progress);
   next.toneGymBest = Math.max(next.toneGymBest ?? 0, score);
   bumpActivity(next, now, { sessions: 1, steps: total, scored: total, correct: score });
+  return next;
+}
+
+export function recordDrillResults(
+  progress: Progress,
+  results: readonly DrillResult[],
+  now: number = Date.now(),
+): Progress {
+  if (!results.length) return progress;
+  const next = cloneProgress(progress);
+  next.drillRecords = applyDrillResults(next.drillRecords, results, now);
+  const correct = results.filter((result) => result.correct).length;
+  bumpActivity(next, now, { sessions: 1, steps: results.length, scored: results.length, correct });
   return next;
 }
 

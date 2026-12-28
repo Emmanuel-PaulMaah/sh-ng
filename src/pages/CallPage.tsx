@@ -23,8 +23,10 @@ import { isRecognitionSupported, listenMandarin, type RecognitionController } fr
 import { completedCallCount, reviewItemIdsForText } from '../lib/progress';
 import { useProgress } from '../lib/ProgressContext';
 import { navigate } from '../lib/router';
+import { useMicTone } from '../lib/useMicTone';
 import { FallbackRecorder } from '../components/FallbackRecorder';
 import { PinyinText } from '../components/PinyinText';
+import { MicToneFeedback } from '../components/ToneFeedback';
 import { Seal } from '../components/Seal';
 import { ScoreDial, SpeechScore } from '../components/SpeechScore';
 import { useToast } from '../components/Toast';
@@ -64,9 +66,10 @@ function CallLobby() {
   return (
     <div className="page page--call">
       <header className="page-head">
-        <p className="eyebrow">Speaking studio</p>
         <h1 className="page-title">Call 小满</h1>
-        <p className="page-lede">Four short role-play calls. You speak Mandarin; 小满 answers.</p>
+        <p className="page-lede">
+          Four short role-play calls. You speak Mandarin; <span className="nowrap">小满</span> answers.
+        </p>
       </header>
 
       <section className="call-lobby-hero card" aria-labelledby="call-lobby-title">
@@ -175,6 +178,7 @@ function CallRoom({ call }: { call: CallScenario }) {
   const [attempts, setAttempts] = useState(0);
   const [seconds, setSeconds] = useState(0);
   const [fallback, setFallback] = useState(() => !isRecognitionSupported());
+  const tone = useMicTone();
 
   const firstResultRef = useRef<SpeechScoreResult | null>(null);
   const attemptsRef = useRef(0);
@@ -226,6 +230,7 @@ function CallRoom({ call }: { call: CallScenario }) {
 
   const resetTurn = () => {
     controllerRef.current?.abort();
+    tone.reset();
     firstResultRef.current = null;
     attemptsRef.current = 0;
     setResult(null);
@@ -262,6 +267,7 @@ function CallRoom({ call }: { call: CallScenario }) {
     setHeard('');
     setMicError('');
     setMicPhase('listening');
+    tone.begin();
 
     const controller = listenMandarin({
       onInterim: (text) => {
@@ -271,6 +277,8 @@ function CallRoom({ call }: { call: CallScenario }) {
         if (!mountedRef.current) return;
         setMicPhase('checking');
         setHeard(alternatives[0] ?? '');
+        const modelLine = turn.answers[0];
+        if (modelLine) tone.finish({ hanzi: modelLine.hanzi, pinyin: modelLine.pinyin });
         void scoreSpeech(alternatives, turn.answers)
           .then((scored) => {
             if (!mountedRef.current) return;
@@ -290,6 +298,7 @@ function CallRoom({ call }: { call: CallScenario }) {
       },
       onError: (message, code) => {
         if (!mountedRef.current || code === 'aborted') return;
+        tone.reset();
         setHeard('');
         setMicError(message);
         setMicPhase('error');
@@ -302,6 +311,7 @@ function CallRoom({ call }: { call: CallScenario }) {
   };
 
   const retry = () => {
+    tone.reset();
     setResult(null);
     setHeard('');
     setMicError('');
@@ -598,7 +608,7 @@ function CallRoom({ call }: { call: CallScenario }) {
 
         <div className="call-dock__bar">
           {fallback ? (
-            <FallbackRecorder hanzi={model.hanzi} onAccepted={acceptSelfRated} />
+            <FallbackRecorder hanzi={model.hanzi} onAccepted={acceptSelfRated} toneTarget={model} />
           ) : answered ? (
             <span className="call-dock__hint">Turn {turnIndex + 1} answered</span>
           ) : (
@@ -637,6 +647,12 @@ function CallRoom({ call }: { call: CallScenario }) {
           <button type="button" className="text-btn text-btn--quiet mic-fallback-link" onClick={switchToFallback}>
             Record and compare instead
           </button>
+        ) : null}
+
+        {!fallback && micPhase !== 'listening' && micPhase !== 'checking' && tone.phase !== 'idle' ? (
+          <div className="ai-tone call-dock__tone">
+            <MicToneFeedback tone={tone} />
+          </div>
         ) : null}
 
         {micError ? (
@@ -700,7 +716,6 @@ function CallSummary({
   return (
     <div className="page page--call page--call-summary">
       <header className="page-head">
-        <p className="eyebrow">Call complete</p>
         <h1 className="page-title">
           <span className="hanzi" lang="zh-Hans">{call.title}</span> · {call.titleEnglish}
         </h1>
