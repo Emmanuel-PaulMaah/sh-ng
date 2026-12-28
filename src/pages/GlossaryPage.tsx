@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Bookmark, BookmarkCheck, Layers, Repeat2, RotateCcw, Search, Shuffle, X } from 'lucide-react';
+import { Bookmark, BookmarkCheck, Layers, Maximize2, Repeat2, RotateCcw, Search, Shuffle, X } from 'lucide-react';
 import {
   GLOSSARY,
   GLOSSARY_DECKS,
@@ -15,6 +15,7 @@ import { pluralize } from '../lib/format';
 import { dueCount } from '../lib/progress';
 import { useProgress } from '../lib/ProgressContext';
 import { navigate } from '../lib/router';
+import { GlossaryDeck as CardDeck } from '../components/GlossaryDeck';
 import { PinyinText } from '../components/PinyinText';
 import { SpeakButton } from '../components/SpeakerButton';
 
@@ -35,6 +36,7 @@ export function GlossaryPage() {
   const [deck, setDeck] = useState<GlossaryDeck>('all');
   const [order, setOrder] = useState<string[]>(() => GLOSSARY.map((entry) => entry.id));
   const [flipped, setFlipped] = useState<Set<string>>(() => new Set());
+  const [deckOpen, setDeckOpen] = useState(false);
   const due = dueCount(progress);
   const known = progress.glossaryKnown;
 
@@ -64,6 +66,7 @@ export function GlossaryPage() {
   };
 
   useEffect(() => {
+    if (deckOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable)) return;
@@ -99,7 +102,7 @@ export function GlossaryPage() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [deckOpen]);
 
   const toggleCard = (id: string) => {
     setFlipped((current) => {
@@ -200,6 +203,15 @@ export function GlossaryPage() {
         </div>
 
         <div className="glossary-tools">
+          <button
+            type="button"
+            className="glossary-tool glossary-tool--deck"
+            onClick={() => setDeckOpen(true)}
+            disabled={filtered.length === 0}
+          >
+            <Maximize2 size={15} aria-hidden="true" />
+            Full-screen deck
+          </button>
           <button type="button" className="glossary-tool" onClick={() => setOrder(shuffledIds(GLOSSARY.map((entry) => entry.id)))}>
             <Shuffle size={15} aria-hidden="true" />
             Shuffle
@@ -217,7 +229,7 @@ export function GlossaryPage() {
           {hasActiveFilter ? ' · filtered' : ''}
         </span>
         <span className="glossary-status__hint">
-          Tap a card to flip · tap the speaker to hear it · keys: F flip, ← → next, S shuffle
+          Tap a card to flip · open the full-screen deck to swipe, trace, and speak · keys: F flip, ← → next, S shuffle
         </span>
       </div>
 
@@ -254,6 +266,17 @@ export function GlossaryPage() {
         {pluralize(GLOSSARY.length, 'card')} in all. Cards come from the missions, stories, and call scripts — the same
         words you meet in the lessons.
       </p>
+
+      {deckOpen && filtered.length > 0 ? (
+        <CardDeck
+          entries={filtered}
+          bookmarks={progress.bookmarks}
+          ratings={known}
+          onBookmark={toggleBookmark}
+          onRate={rateGlossary}
+          onClose={() => setDeckOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }
@@ -281,15 +304,24 @@ function GlossaryCard({
   return (
     <li className="flip-item">
       <article className={`flip-card ${isFlipped ? 'is-flipped' : ''}`.trim()}>
-        <button
-          type="button"
-          className={`flip-card__bookmark ${isBookmarked ? 'is-active' : ''}`.trim()}
-          onClick={onBookmark}
-          aria-pressed={isBookmarked}
-          aria-label={isBookmarked ? `Remove bookmark for ${entry.hanzi}` : `Bookmark ${entry.hanzi}`}
-        >
-          {isBookmarked ? <BookmarkCheck size={16} aria-hidden="true" /> : <Bookmark size={16} aria-hidden="true" />}
-        </button>
+        <div className="flip-card__tools">
+          <button
+            type="button"
+            className={`flip-card__bookmark ${isBookmarked ? 'is-active' : ''}`.trim()}
+            onClick={onBookmark}
+            aria-pressed={isBookmarked}
+            aria-label={isBookmarked ? `Remove bookmark for ${entry.hanzi}` : `Bookmark ${entry.hanzi}`}
+          >
+            {isBookmarked ? <BookmarkCheck size={16} aria-hidden="true" /> : <Bookmark size={16} aria-hidden="true" />}
+          </button>
+          <SpeakButton
+            text={entry.hanzi}
+            size="sm"
+            variant="soft"
+            className="flip-card__speak"
+            ariaLabel={`Hear ${entry.hanzi}`}
+          />
+        </div>
         <button
           type="button"
           className="flip-card__toggle"
@@ -323,13 +355,6 @@ function GlossaryCard({
             </span>
           </span>
         </button>
-        <SpeakButton
-          text={entry.hanzi}
-          size="sm"
-          variant="soft"
-          className="flip-card__speak"
-          ariaLabel={`Hear ${entry.hanzi}`}
-        />
       </article>
 
       {isFlipped ? (

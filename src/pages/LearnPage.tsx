@@ -61,8 +61,8 @@ export function LearnPage() {
             {doneMissions} of {MISSIONS.length} complete
           </p>
           <p className="hub-card__body">
-            Five short lessons from your first hello to ordering lunch. Each mixes listening, reading, writing, and
-            speaking.
+            {MISSIONS.length} short lessons from your first hello to asking directions and buying fruit. Each mixes
+            listening, reading, writing, and speaking.
           </p>
           <button type="button" className="btn btn--primary btn--block" onClick={() => navigate('/missions')}>
             Open missions

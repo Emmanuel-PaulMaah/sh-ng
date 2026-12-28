@@ -37,20 +37,28 @@ npm run fetch-assets # re-download Hanzi stroke data + font subsets if content c
 - **One daily plan on Today** — Today shows a single recommended plan with a real time estimate:
   review words that are ready, then the next mission. It also shows a three-day review forecast,
   a resume card for an unfinished session, and an optional rest-day streak repair.
-- **5 missions, 47 words, 96 steps** — `hello` (你好), `name` (我叫…), `numbers` (一二三),
-  `cafe` (我要这个), `food` (好吃). Each takes about five minutes.
+- **8 missions, 77 words, 163 steps** — `hello` (你好), `name` (我叫…), `numbers` (一二三),
+  `cafe` (我要这个), `food` (好吃), `directions` (在哪里？), `family` (我的家人), and
+  `shopping` (买水果). Each takes about five to seven minutes and ends with a plain
+  "can do" statement.
 - **Step types** — learn cards, listen quizzes, pinyin quizzes, read-aloud recall, stroke-order
   tracing, and speech practice.
 - **Writing** — `hanzi-writer` on a 米字格 grid. First watch the character drawn, then trace
   each stroke in order; wrong strokes show a red hint. Stroke data is bundled locally for
-  all 59 characters used by the app.
+  all 138 characters used by the app (course, stories, calls, and glossary).
 - **Pronunciation** — browser speech synthesis (`zh-CN`) for modelling; optional speech
-  recognition for live feedback. Recognition compares normalized Hanzi / toneless pinyin and
-  accepts homophones. Where recognition is unavailable (not Chrome/Edge, or not a secure
-  context such as `http://localhost` or HTTPS), the app falls back to recording yourself on
-  the same device and continuing honestly with self-assessment.
+  recognition for live feedback. After you speak, the app shows what it heard (Hanzi and
+  pinyin), marks each character as clear, same sound, tone differs, close, different, or
+  missing, and lists up to three things to change, with the target pinyin and heard pinyin.
+  Mission speak steps clear only when every character has the right sound and tone, with no
+  extra syllables. Speaking is available in missions, call turns, story read-aloud, the
+  translator, review speaking rounds, and the full-screen glossary deck. Where recognition is
+  unavailable (not Chrome/Edge, or not a secure context such as `http://localhost` or HTTPS),
+  the app falls back to recording yourself on the same device and continuing honestly with
+  self-assessment.
 - **Review** — words met in a mission return on a spaced schedule (10 min, 1 day, 3 days,
   7 days, 14 days, 30 days). A missed word resets to ten minutes. Up to 8 words per review.
+  A speaking round lets you say learned words aloud and get the same per-character feedback.
 - **Pinyin lab** — five tones with pitch contours and audio, the tricky sound families
   (j/q/x, z/c/s, zh/ch/sh, etc.), spelling rules, and a ten-round **Tone Gym** ear quiz.
 - **Call 小满** — four scripted role-plays (你好, 在茶馆, 在饭店, 新朋友), four learner turns
@@ -84,7 +92,11 @@ npm run fetch-assets # re-download Hanzi stroke data + font subsets if content c
   characters, words, or phrases; choose a deck (all, bookmarked, still learning, known);
   shuffle the deck; flip one card or all of them; tap the speaker on any card to hear it.
   Cards show an example sentence and links back to their source, and support keyboard use
-  (F flip, arrow keys for next card, S shuffle).
+  (F flip, arrow keys for next card, S shuffle). **Full-screen deck** opens the current
+  selection as a stacked card deck: swipe up from the bottom to move to the next card, swipe
+  down to go back, tap or press Flip to turn the card over, trace each character on the
+  front, hear the word, or press Say it for scored speaking feedback. Keyboard: up/down or
+  arrows to move, Space or F to flip, Escape to close.
 - **Save, resume, and backup** — an unfinished mission or review saves its place and the
   words you already met. Reload or return from Today to continue. Progress can be exported
   and imported as a JSON file, and the app can be installed on supported browsers.
@@ -97,10 +109,11 @@ npm run fetch-assets # re-download Hanzi stroke data + font subsets if content c
 - **How scoring works** — `scoreSpeech` aligns what the browser recognized against the
   target line character by character, using toneless pinyin to tell apart a tone slip
   (same syllable, different tone), a close sound, a different sound, and a missing
-  character. Tones are inferred from the characters and pinyin, not pitch-tracked, and
-  background noise or a soft microphone can drop a character. Nothing is faked: without
-  Chrome/Edge recognition you can record and compare, then mark the turn or sentence as
-  practiced, and it is left out of the averages.
+  character. `isSpeechClear` decides whether a mission word passed: every character must
+  match by sound and tone, with no extra syllables. Tones are inferred from the characters
+  and pinyin, not pitch-tracked, and background noise or a soft microphone can drop a
+  character. Nothing is faked: without Chrome/Edge recognition you can record and compare,
+  then mark the turn or sentence as practiced, and it is left out of the averages.
 - **Design** — cobalt-and-white porcelain calligraphy desk; tone colors are consistent
   throughout and introduced in onboarding; navigation is grouped on desktop and reduced to
   five tabs on mobile (Today, Learn, Review, Words, More); reduced-motion support;
@@ -127,9 +140,9 @@ network request is the translator's online fallback for sentences outside its ph
 - `src/pages/` — Onboarding, Today, Learn, More, Progress, Missions, Mission detail,
   Session, Review, Pinyin lab, Translate, Call, Stories, the story reader, Grammar, the
   grammar lesson reader, and Glossary
-- `src/components/` — step components, `HanziTrace`, `ToneGym`, `PinyinText`,
-  `XiaomanAvatar`, `ReadAloudMic`, `SpeechScore`, `FallbackRecorder`, `TranslateSay`,
-  `BackupControls`, `RemindersPanel`, `InstallButton`, and the shell
+- `src/components/` — step components, `HanziTrace`, `TraceChar`, `GlossaryDeck`, `ToneGym`,
+  `PinyinText`, `XiaomanAvatar`, `ReadAloudMic`, `SpeechScore`, `FallbackRecorder`,
+  `TranslateSay`, `BackupControls`, `RemindersPanel`, `InstallButton`, and the shell
 - `src/styles/` — tokens/base, shell, pages, session, review, practice, pinyin lab, the
   speaking-studio / reading-room styles (`room.css`), reference (`reference.css`), the
   translator desk (`translate.css`), and the improvement pass (`improve.css`), plus
@@ -168,7 +181,8 @@ network request is the translator's online fallback for sentences outside its ph
   and 320 px overflow checks. It takes its screenshots in
   `C:/Users/epaul/AppData/Local/Temp/opencode/sheng-smoke/`.
 - `validate-course.ts` checks missions, missions' pinyin, calls (4 scenarios, 16 turns), and
-  stories (6 pieces, 42 sentences, glossaries, quiz keys) and prints 10 expected warnings:
-  nine neutral-tone spellings that intentionally follow standard spoken pronunciation (e.g.
-  `xiè xie`, `duì bu qǐ`, `bù kè qi`) rather than the library's citation tone, plus one
-  cross-mission character reference in the food mission. These are kept on purpose.
+  stories (6 pieces, 42 sentences, glossaries, quiz keys) and prints 24 expected warnings:
+  23 neutral-tone spellings that intentionally follow standard spoken pronunciation (e.g.
+  `xiè xie`, `duì bu qǐ`, `bù kè qi`, `zuǒ bian`, `bà ba`) rather than the library's citation
+  tone, plus one cross-mission character reference in the food mission. These are kept on
+  purpose.
