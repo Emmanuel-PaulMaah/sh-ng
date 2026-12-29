@@ -18,6 +18,7 @@ import './styles/reference.css';
 import './styles/translate.css';
 import './styles/improve.css';
 import './styles/redesign.css';
+import './styles/modern.css';
 import App from './App';
 
 const container = document.getElementById('root');

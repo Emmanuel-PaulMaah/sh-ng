@@ -1,7 +1,8 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Moon, Sun } from 'lucide-react';
 import { CALLS } from '../data/calls';
 import { STORIES } from '../data/stories';
 import { useProgress } from '../lib/ProgressContext';
+import { useTheme } from '../lib/theme';
 import { navigate } from '../lib/router';
 import { AiSettings } from '../components/AiSettings';
 import { BackupControls } from '../components/BackupControls';
@@ -10,6 +11,7 @@ import { RemindersPanel } from '../components/RemindersPanel';
 
 export function MorePage() {
   const { progress } = useProgress();
+  const { theme, setTheme } = useTheme();
   const callsDone = Object.keys(progress.calls).length;
   const storiesDone = Object.keys(progress.stories).length;
 
@@ -101,6 +103,34 @@ export function MorePage() {
             Settings and backup
           </h2>
           <span className="section-meta">Stored in this browser only</span>
+        </div>
+
+        <div className="settings-block">
+          <h3 className="settings-block__title">Appearance</h3>
+          <p className="settings-block__note">
+            Choose the warm porcelain light theme or the low-light charcoal theme. The choice is remembered in this
+            browser, and the toggle is always one tap away in the header.
+          </p>
+          <div className="theme-picker" role="group" aria-label="Theme">
+            <button
+              type="button"
+              className={`theme-picker__btn ${theme === 'light' ? 'is-active' : ''}`.trim()}
+              aria-pressed={theme === 'light'}
+              onClick={() => setTheme('light')}
+            >
+              <Sun size={17} aria-hidden="true" />
+              Light
+            </button>
+            <button
+              type="button"
+              className={`theme-picker__btn ${theme === 'dark' ? 'is-active' : ''}`.trim()}
+              aria-pressed={theme === 'dark'}
+              onClick={() => setTheme('dark')}
+            >
+              <Moon size={16} aria-hidden="true" />
+              Dark
+            </button>
+          </div>
         </div>
 
         <div className="settings-block">

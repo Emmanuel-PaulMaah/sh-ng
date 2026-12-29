@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { ProgressProvider, useProgress } from './lib/ProgressContext';
 import { ToastProvider, useToast } from './components/Toast';
+import { ThemeProvider } from './lib/theme';
 import { useRoute, type Route } from './lib/router';
 import { dateKey, dueCount } from './lib/progress';
 import type { ReviewMode } from './lib/types';
@@ -206,10 +207,12 @@ function AppRoutes() {
 
 export default function App() {
   return (
-    <ToastProvider>
-      <ProgressProvider>
-        <AppRoutes />
-      </ProgressProvider>
-    </ToastProvider>
+    <ThemeProvider>
+      <ToastProvider>
+        <ProgressProvider>
+          <AppRoutes />
+        </ProgressProvider>
+      </ToastProvider>
+    </ThemeProvider>
   );
 }

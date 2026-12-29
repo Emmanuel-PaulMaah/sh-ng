@@ -505,7 +505,12 @@ function CallRoom({ call }: { call: CallScenario }) {
   return (
     <div className="page page--call page--call-room page--call-live">
       <section className="call-live__stage" aria-label="Call with Xiaoman">
-        <XiaomanAvatar mood={mood} className="call-live__avatar" label={`Xiaoman, ${statusLine}`} />
+        <XiaomanAvatar
+          variant="portrait"
+          mood={mood}
+          className="call-live__avatar"
+          label={`Xiaoman, ${statusLine}`}
+        />
 
         <div className="call-live__top">
           <button type="button" className="call-live__back" onClick={() => navigate('/call')} aria-label="All calls">

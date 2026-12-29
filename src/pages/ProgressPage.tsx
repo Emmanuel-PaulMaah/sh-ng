@@ -2,6 +2,8 @@ import { ArrowRight, CalendarDays, ChartNoAxesColumn, Repeat2 } from 'lucide-rea
 import { getItem } from '../data/course';
 import { formatPercent, formatShortDate, pluralize } from '../lib/format';
 import {
+  addDays,
+  dateKey,
   dueCount,
   dueForecast,
   getStreak,
@@ -10,11 +12,58 @@ import {
   skillCounts,
   weakItemIds,
   weeklyStats,
+  type DayActivity,
 } from '../lib/progress';
 import { useProgress } from '../lib/ProgressContext';
 import { navigate } from '../lib/router';
 import { PinyinText } from '../components/PinyinText';
 import { SpeakButton } from '../components/SpeakerButton';
+
+const HEATMAP_WEEKS = 18;
+
+interface HeatCell {
+  key: string;
+  level: 0 | 1 | 2 | 3 | 4;
+  steps: number;
+  isToday: boolean;
+  isFuture: boolean;
+  label: string;
+}
+
+function buildHeatmap(activity: Record<string, DayActivity>, now: number) {
+  const today = new Date(now);
+  const todayKey = dateKey(today);
+  const mondayOffset = (today.getDay() + 6) % 7;
+  const start = addDays(new Date(today.getFullYear(), today.getMonth(), today.getDate()), -mondayOffset - (HEATMAP_WEEKS - 1) * 7);
+  const cells: HeatCell[] = [];
+  let activeDays = 0;
+  let totalSteps = 0;
+  for (let week = 0; week < HEATMAP_WEEKS; week += 1) {
+    for (let day = 0; day < 7; day += 1) {
+      const date = addDays(start, week * 7 + day);
+      const key = dateKey(date);
+      const entry = activity[key];
+      const steps = entry?.steps ?? 0;
+      const isFuture = key > todayKey;
+      if (!isFuture && steps > 0) {
+        activeDays += 1;
+        totalSteps += steps;
+      }
+      const level: HeatCell['level'] = isFuture || steps === 0 ? 0 : steps <= 4 ? 1 : steps <= 12 ? 2 : steps <= 28 ? 3 : 4;
+      cells.push({
+        key,
+        level,
+        steps,
+        isToday: key === todayKey,
+        isFuture,
+        label: `${date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}: ${
+          isFuture ? 'upcoming' : `${steps} ${steps === 1 ? 'step' : 'steps'}`
+        }`,
+      });
+    }
+  }
+  return { cells, activeDays, totalSteps };
+}
 
 export function ProgressPage() {
   const { progress } = useProgress();
@@ -34,6 +83,7 @@ export function ProgressPage() {
     { label: 'Spoken', count: skills.speak, hint: 'said out loud' },
   ];
   const maxSkill = Math.max(1, skills.met);
+  const heatmap = buildHeatmap(progress.activity, now);
 
   return (
     <div className="page page--progress">
@@ -171,6 +221,51 @@ export function ProgressPage() {
           </ul>
         </section>
       </div>
+
+      <section className="card heatmap-card" aria-labelledby="heatmap-title">
+        <div className="section-head">
+          <h2 id="heatmap-title" className="section-title section-title--sm">
+            Practice heatmap
+          </h2>
+          <span className="section-meta">Last {HEATMAP_WEEKS} weeks</span>
+        </div>
+        <div className="heatmap">
+          <div className="heatmap__days" aria-hidden="true">
+            {['Mon', '', 'Wed', '', 'Fri', '', ''].map((label, index) => (
+              <span key={`${label}-${index}`}>{label}</span>
+            ))}
+          </div>
+          <div
+            className="heatmap__grid"
+            role="img"
+            aria-label={`${pluralize(heatmap.activeDays, 'active day')} and ${pluralize(heatmap.totalSteps, 'practice step')} in the last ${HEATMAP_WEEKS} weeks`}
+          >
+            {heatmap.cells.map((cell) => (
+              <span
+                key={cell.key}
+                className={`heatmap__cell is-level-${cell.level}${cell.isToday ? ' is-today' : ''}${cell.isFuture ? ' is-future' : ''}`}
+                title={cell.label}
+              />
+            ))}
+          </div>
+        </div>
+        <div className="heatmap__foot">
+          <p className="heatmap__note">
+            {heatmap.activeDays > 0
+              ? `${pluralize(heatmap.activeDays, 'active day')} and ${pluralize(heatmap.totalSteps, 'practice step')} in the last ${HEATMAP_WEEKS} weeks.`
+              : 'Your practice squares fill in as you learn. One short session lights up a day.'}
+          </p>
+          <span className="heatmap__legend" aria-hidden="true">
+            Less
+            <i className="heatmap__swatch is-level-0" />
+            <i className="heatmap__swatch is-level-1" />
+            <i className="heatmap__swatch is-level-2" />
+            <i className="heatmap__swatch is-level-3" />
+            <i className="heatmap__swatch is-level-4" />
+            More
+          </span>
+        </div>
+      </section>
 
       {weak.length > 0 ? (
         <section className="card weak-words-card" aria-labelledby="weak-words-title">

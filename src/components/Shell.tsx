@@ -20,6 +20,7 @@ import { navigate } from '../lib/router';
 import { BackupControls } from './BackupControls';
 import { InstallButton } from './InstallButton';
 import { Brand } from './Brand';
+import { ThemeToggle } from './ThemeToggle';
 import { ConfirmDialog } from './ConfirmDialog';
 import { useToast } from './Toast';
 
@@ -201,7 +202,10 @@ export function Sidebar({ routePath }: { routePath: string }) {
 
   return (
     <aside className="sidebar">
-      <Brand />
+      <div className="sidebar__top">
+        <Brand />
+        <ThemeToggle />
+      </div>
 
       <nav className="sidebar__nav" aria-label="Primary">
         <ul>
@@ -267,17 +271,20 @@ export function MobileHeader({ routePath }: { routePath: string }) {
   return (
     <header className="mobile-header">
       <Brand compact />
-      {due > 0 && routePath !== '/review' ? (
-        <a className="mobile-header__due" href="#/review" onClick={(event) => { event.preventDefault(); navigate('/review'); }}>
-          <span className="mobile-header__due-dot" aria-hidden="true" />
-          {due} to review
-        </a>
-      ) : (
-        <span className="mobile-header__note">
-          <Route size={15} aria-hidden="true" />
-          No account needed
-        </span>
-      )}
+      <div className="mobile-header__actions">
+        {due > 0 && routePath !== '/review' ? (
+          <a className="mobile-header__due" href="#/review" onClick={(event) => { event.preventDefault(); navigate('/review'); }}>
+            <span className="mobile-header__due-dot" aria-hidden="true" />
+            {due} to review
+          </a>
+        ) : (
+          <span className="mobile-header__note">
+            <Route size={15} aria-hidden="true" />
+            No account needed
+          </span>
+        )}
+        <ThemeToggle />
+      </div>
     </header>
   );
 }
