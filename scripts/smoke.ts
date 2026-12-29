@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright-core';
 import { CALLS } from '../src/data/calls';
+import { MISSIONS } from '../src/data/course';
 import { STORIES } from '../src/data/stories';
 
 const BASE = process.env.SMOKE_URL ?? 'http://localhost:5173';
@@ -593,8 +594,8 @@ async function run() {
 
   console.log('Missions index + detail');
   await page.locator('.sidebar .nav-link', { hasText: 'Missions' }).click();
-  await page.getByRole('heading', { name: '8 missions' }).waitFor();
-  check((await page.locator('.mission-list > li').count()) === 8, 'Eight mission cards render');
+  await page.getByRole('heading', { name: `${MISSIONS.length} missions` }).waitFor();
+  check((await page.locator('.mission-list > li').count()) === MISSIONS.length, 'All mission cards render');
   await page.screenshot({ path: join(SHOTS, '02-missions-desktop.png'), fullPage: true });
   await page.getByRole('link', { name: /你好/ }).first().click();
   await page.getByRole('heading', { name: /你好/ }).waitFor();
@@ -1006,7 +1007,7 @@ async function run() {
   await page.getByRole('heading', { name: 'The sound of Mandarin' }).waitFor();
   await page.screenshot({ path: join(SHOTS, '19-pinyin-mobile.png'), fullPage: true });
   await page.goto(`${BASE}/#/missions`, { waitUntil: 'networkidle' });
-  await page.getByRole('heading', { name: '8 missions' }).waitFor();
+  await page.getByRole('heading', { name: `${MISSIONS.length} missions` }).waitFor();
   await page.screenshot({ path: join(SHOTS, '20-missions-mobile.png'), fullPage: true });
 
   console.log('320px layouts');

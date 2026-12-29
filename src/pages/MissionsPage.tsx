@@ -23,7 +23,7 @@ export function MissionsPage() {
       <header className="page-head">
         <h1 className="page-title">{MISSIONS.length} missions</h1>
         <p className="page-lede">
-          Everyday Mandarin, from your first hello to asking directions, talking about family, and buying fruit. Each
+          Everyday Mandarin, from your first hello to asking the time, making plans, and ordering at the table. Each
           mission takes a few minutes and ends with words you can use the same day.
         </p>
       </header>

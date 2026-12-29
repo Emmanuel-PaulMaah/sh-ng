@@ -725,7 +725,9 @@
 }
 
 .flip-card__face--back {
-  background: var(--cobalt-wash);
+  /* Opaque: the wash alone lets cards behind show through a flipped card. */
+  background-color: var(--surface);
+  background-image: linear-gradient(var(--cobalt-wash), var(--cobalt-wash));
   border-color: #cfdff2;
   transform: rotateY(180deg);
 }

@@ -1774,7 +1774,9 @@
 .deck-card__face--back {
   gap: 6px;
   border-color: #cfdff2;
-  background: var(--cobalt-wash);
+  /* Opaque: the cards behind the active card must not show through the meaning. */
+  background-color: var(--surface);
+  background-image: linear-gradient(var(--cobalt-wash), var(--cobalt-wash));
   transform: rotateY(180deg);
 }
 

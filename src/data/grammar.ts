@@ -824,6 +824,110 @@ export const GRAMMAR_LESSONS: GrammarLesson[] = [
       },
     ],
   },
+  {
+    id: 'le',
+    number: 8,
+    numeral: '八',
+    title: '我饿了',
+    titlePinyin: 'wǒ è le',
+    english: 'What is new: 了 le',
+    promise: 'Mark a new state or a finished action with one small word: 了.',
+    blurb: '了 le goes after a verb or a feeling. It says something has changed or is now complete.',
+    minutes: 4,
+    canDoGroup: 'Say what happens',
+    canDo: 'Say that something is now different, such as “I’m hungry now” or “I bought fruit.”',
+    relatedMissions: ['restaurant', 'time', 'shopping'],
+    tryIt: { label: 'Use it in Call 小满: 在饭店', to: '/call/restaurant' },
+    blocks: [
+      {
+        type: 'text',
+        body:
+          'Mandarin has no -ed ending, and no “am” before a feeling. Instead, a small word 了 le goes after the verb or the feeling. It shows that something is new or complete. With a feeling it means “now”: 我饿了 wǒ è le, “I’m hungry now.”',
+      },
+      {
+        type: 'pattern',
+        formula: 'Subject + Feeling + 了',
+        meaning: 'A new state: “now I feel this way”',
+        examples: [
+          {
+            hanzi: '我饿了。',
+            pinyin: 'wǒ è le.',
+            english: 'I’m hungry now.',
+            note: '饿 è is hungry. 了 le says the hunger is new.',
+          },
+          {
+            hanzi: '我渴了。',
+            pinyin: 'wǒ kě le.',
+            english: 'I’m thirsty now.',
+          },
+          {
+            hanzi: '天冷了。',
+            pinyin: 'tiān lěng le.',
+            english: 'It has turned cold.',
+            note: 'Literal: “sky cold 了.” 冷 lěng means cold.',
+          },
+        ],
+      },
+      {
+        type: 'pattern',
+        formula: 'Subject + Verb + 了 + Object',
+        meaning: 'A finished action',
+        examples: [
+          {
+            hanzi: '我买了水果。',
+            pinyin: 'wǒ mǎi le shuǐ guǒ.',
+            english: 'I bought fruit.',
+            note: '了 sits right after the verb when an object follows.',
+          },
+          {
+            hanzi: '他来了。',
+            pinyin: 'tā lái le.',
+            english: 'He has come.',
+            note: '来 lái means to come. No object, so 了 sits at the end.',
+          },
+          {
+            hanzi: '我喝了茶。',
+            pinyin: 'wǒ hē le chá.',
+            english: 'I drank the tea.',
+          },
+        ],
+      },
+      {
+        type: 'trap',
+        wrong: '我没喝茶了。',
+        right: '我没喝茶。',
+        why: '没有 méi yǒu already says the action did not happen. Do not add 了 after it.',
+      },
+      {
+        type: 'note',
+        body:
+          '了 is light and quick: le, not liǎo. It blends into the word before it: wǒ è le. To ask a plain yes-or-no question about the past, 了吗 le ma still works: 你吃了吗？ “Have you eaten?”',
+      },
+    ],
+    practice: {
+      prompt: 'Build: “I’m hungry now.”',
+      tokens: ['我', '饿', '了', '。'],
+      answer: '我饿了。',
+      english: 'I’m hungry now.',
+      explanation: 'Subject + feeling + 了: 我 + 饿 + 了.',
+    },
+    quiz: [
+      {
+        id: 'le-1',
+        prompt: 'Which sentence says that you are hungry now?',
+        options: ['我饿了。', '我饿。', '我饿了没有。', '饿了我。'],
+        answer: 0,
+        explanation: '了 after 饿 marks the new state: you are hungry now.',
+      },
+      {
+        id: 'le-2',
+        prompt: 'Which sentence means “I bought fruit”?',
+        options: ['我买了水果。', '我水果买。', '我没买水果了。', '我买水果。'],
+        answer: 0,
+        explanation: '了 goes right after the verb 买 when the object follows: 我买了水果。',
+      },
+    ],
+  },
 ];
 
 export const GRAMMAR_BY_ID: Record<string, GrammarLesson> = Object.fromEntries(

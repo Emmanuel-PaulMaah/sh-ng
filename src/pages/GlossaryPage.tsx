@@ -14,7 +14,7 @@ import {
 import { pluralize } from '../lib/format';
 import { dueCount } from '../lib/progress';
 import { useProgress } from '../lib/ProgressContext';
-import { navigate } from '../lib/router';
+import { navigate, useRoute } from '../lib/router';
 import { GlossaryDeck as CardDeck } from '../components/GlossaryDeck';
 import { PinyinText } from '../components/PinyinText';
 import { SpeakButton } from '../components/SpeakerButton';
@@ -31,9 +31,16 @@ function shuffledIds(ids: readonly string[]): string[] {
 export function GlossaryPage() {
   const { progress, toggleBookmark, rateGlossary } = useProgress();
   const pageRef = useRef<HTMLDivElement>(null);
+  const route = useRoute();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<GlossaryFilter>('all');
-  const [deck, setDeck] = useState<GlossaryDeck>('all');
+  const requestedDeck = route.query.get('deck');
+  const deck: GlossaryDeck = GLOSSARY_DECKS.some((option) => option.id === requestedDeck)
+    ? (requestedDeck as GlossaryDeck)
+    : 'all';
+  const setDeck = (next: GlossaryDeck) => {
+    navigate(next === 'all' ? '/glossary' : `/glossary?deck=${next}`);
+  };
   const [order, setOrder] = useState<string[]>(() => GLOSSARY.map((entry) => entry.id));
   const [flipped, setFlipped] = useState<Set<string>>(() => new Set());
   const [deckOpen, setDeckOpen] = useState(false);
@@ -46,6 +53,9 @@ export function GlossaryPage() {
       if (deck === 'bookmarked' && !progress.bookmarks.includes(entry.id)) return false;
       if (deck === 'learning' && known[entry.id] !== 'learning') return false;
       if (deck === 'known' && known[entry.id] !== 'known') return false;
+      if (deck === 'hsk1' && entry.hsk !== 1) return false;
+      if (deck === 'hsk2' && entry.hsk !== 2) return false;
+      if (deck === 'hsk3' && entry.hsk !== 3) return false;
       return matchesGlossaryQuery(entry, query);
     });
     const position = new Map(order.map((id, index) => [id, index]));
@@ -62,6 +72,10 @@ export function GlossaryPage() {
     if (option === 'bookmarked') return bookmarkedCount;
     if (option === 'learning') return learningCount;
     if (option === 'known') return knownCount;
+    if (option === 'hsk1' || option === 'hsk2' || option === 'hsk3') {
+      const level = Number(option.slice(3));
+      return GLOSSARY.filter((entry) => entry.hsk === level).length;
+    }
     return GLOSSARY.length;
   };
 
@@ -136,8 +150,9 @@ export function GlossaryPage() {
       <header className="page-head">
         <h1 className="page-title">Words to keep</h1>
         <p className="page-lede">
-          Every character, word, and phrase from the course and stories, on flip cards. Read the Chinese, say it
-          aloud, then flip to check pinyin and English. Bookmark cards or mark the ones you are still learning.
+          Every character, word, and phrase from the course, stories, and the HSK 1–3 word lists, on flip cards.
+          Read the Chinese, say it aloud, then flip to check pinyin and English. Bookmark cards or mark the ones
+          you are still learning.
         </p>
       </header>
 
@@ -261,8 +276,8 @@ export function GlossaryPage() {
       )}
 
       <p className="glossary-footnote">
-        {pluralize(GLOSSARY.length, 'card')} in all. Cards come from the missions, stories, and call scripts — the same
-        words you meet in the lessons.
+        {pluralize(GLOSSARY.length, 'card')} in all. Cards come from the missions, stories, call scripts, and the
+        HSK 1–3 word lists — the same words you meet in the lessons.
       </p>
 
       {deckOpen && filtered.length > 0 ? (

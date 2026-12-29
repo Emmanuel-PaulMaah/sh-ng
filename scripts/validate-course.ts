@@ -12,6 +12,8 @@ import {
 } from '../src/data/pinyinLab';
 import { CALLS } from '../src/data/calls';
 import { STORIES } from '../src/data/stories';
+import { HSK_WORDS } from '../src/data/hsk';
+import { GLOSSARY } from '../src/data/glossary';
 
 const problems: string[] = [];
 const warnings: string[] = [];
@@ -349,7 +351,52 @@ for (const story of STORIES) {
   });
 }
 
-// 5. Report.
+// 5. HSK word lists.
+// Official HSK readings that differ from pinyin-pro's default reading of the same character.
+const HSK_READING_EXCEPTIONS = new Set([
+  '谁|shéi|shéi',
+  '了|le|le',
+  '得|de|de',
+  '得|děi|děi',
+  '地|de|de',
+  '还|huán|huán',
+  '教|jiāo|jiāo',
+  '长|zhǎng|zhǎng',
+  '只|zhǐ|zhǐ',
+]);
+const hskSeen = new Set<string>();
+for (const word of HSK_WORDS) {
+  const label = `HSK ${word.level} ${word.hanzi}`;
+  if (![1, 2, 3].includes(word.level)) fail(`${label}: bad level`);
+  if (!word.hanzi.trim()) fail(`${label}: empty hanzi`);
+  if (!word.english.trim()) fail(`${label}: missing English`);
+  const chars = hanChars(word.hanzi);
+  const syllables = syllablesOf(word.pinyin);
+  if (chars.length !== syllables.length) {
+    fail(`${label}: ${chars.length} hanzi but ${syllables.length} pinyin syllables (${word.pinyin})`);
+    continue;
+  }
+  // Same hanzi and reading can list two senses at one level (e.g. 过, 花); the glossary joins them.
+  const dupKey = `${word.hanzi}|${word.pinyin}|${word.english}`;
+  if (hskSeen.has(dupKey)) fail(`${label}: duplicate HSK word`);
+  hskSeen.add(dupKey);
+  const readings = pinyin(word.hanzi, { toneType: 'symbol', type: 'array', toneSandhi: false });
+  chars.forEach((char, i) => {
+    const ours = syllables[i];
+    const lib = readings[i] ?? '';
+    const exception = HSK_READING_EXCEPTIONS.has(`${word.hanzi}|${word.pinyin}|${ours}`);
+    if (toneless(lib) !== toneless(ours) && !exception) {
+      fail(`${label}: ${char} uses “${ours}”, pinyin-pro reads “${lib}”`);
+    }
+  });
+}
+for (const level of [1, 2, 3] as const) {
+  const count = HSK_WORDS.filter((word) => word.level === level).length;
+  if (count < 100) fail(`HSK ${level}: expected at least 100 words, found ${count}`);
+}
+if (GLOSSARY.length < 500) fail(`Expected at least 500 glossary cards, found ${GLOSSARY.length}`);
+
+// 6. Report.
 const stats = {
   missions: MISSIONS.length,
   items: ALL_ITEMS.length,
@@ -359,6 +406,8 @@ const stats = {
   callTurns: CALLS.reduce((sum, call) => sum + call.turns.length, 0),
   stories: STORIES.length,
   storySentences: STORIES.reduce((sum, story) => sum + story.sentences.length, 0),
+  hskWords: HSK_WORDS.length,
+  glossaryCards: GLOSSARY.length,
 };
 
 console.log('Course stats:', stats);

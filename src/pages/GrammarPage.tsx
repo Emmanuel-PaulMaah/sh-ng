@@ -19,7 +19,7 @@ export function GrammarPage() {
       <header className="page-head">
         <h1 className="page-title">How sentences work</h1>
         <p className="page-lede">
-          Seven short lessons on the mechanics of Mandarin. Each lesson ends with a sentence you build yourself,
+          Eight short lessons on the mechanics of Mandarin. Each lesson ends with a sentence you build yourself,
           then a quick check. No verb endings or gender to memorise — just word order and a few linking words.
         </p>
       </header>

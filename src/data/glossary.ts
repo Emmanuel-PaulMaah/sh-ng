@@ -1,12 +1,13 @@
 import { ALL_ITEMS, CHARACTER_INFO, MISSIONS } from './course';
 import { STORIES } from './stories';
 import { CALLS } from './calls';
+import { HSK_WORDS } from './hsk';
 import { tonelessPinyin } from '../lib/pinyin';
 
 export type GlossaryCategory = 'character' | 'word' | 'phrase';
-export type GlossarySource = 'missions' | 'stories' | 'calls';
+export type GlossarySource = 'missions' | 'stories' | 'calls' | 'hsk';
 export type GlossaryFilter = 'all' | GlossaryCategory;
-export type GlossaryDeck = 'all' | 'bookmarked' | 'learning' | 'known';
+export type GlossaryDeck = 'all' | 'bookmarked' | 'learning' | 'known' | 'hsk1' | 'hsk2' | 'hsk3';
 
 export interface GlossaryLink {
   kind: GlossarySource;
@@ -29,6 +30,8 @@ export interface GlossaryEntry {
   literal?: string;
   note?: string;
   category: GlossaryCategory;
+  /** Lowest HSK level (2.0) that lists this word. */
+  hsk?: 1 | 2 | 3;
   sources: GlossarySource[];
   links: GlossaryLink[];
   example?: GlossaryExample;
@@ -46,6 +49,9 @@ export const GLOSSARY_DECKS: { id: GlossaryDeck; label: string }[] = [
   { id: 'bookmarked', label: 'Bookmarked' },
   { id: 'learning', label: 'Still learning' },
   { id: 'known', label: 'Known' },
+  { id: 'hsk1', label: 'HSK 1' },
+  { id: 'hsk2', label: 'HSK 2' },
+  { id: 'hsk3', label: 'HSK 3' },
 ];
 
 const CATEGORY_LABELS: Record<GlossaryCategory, string> = {
@@ -72,7 +78,7 @@ function addEntry(
   pinyinText: string,
   english: string,
   source: GlossarySource,
-  extra: { literal?: string; note?: string; link?: GlossaryLink } = {},
+  extra: { literal?: string; note?: string; hsk?: 1 | 2 | 3; link?: GlossaryLink } = {},
 ): void {
   // Sentences and phrases keep one card even if one source adds a full stop.
   const key = hanzi.replace(/[。？！?!]+$/g, '');
@@ -97,6 +103,7 @@ function addEntry(
     literal: extra.literal,
     note: extra.note,
     category: categoryFor(hanzi),
+    hsk: extra.hsk,
     sources: [source],
     links: [],
   };
@@ -164,6 +171,40 @@ for (const call of CALLS) {
       });
     }
   }
+}
+
+// HSK 2.0 word lists. Words already in the course keep the course's meaning and
+// add the HSK link. A hanzi with two readings (e.g. 还 hái / huán) becomes one
+// card with both readings and both meanings.
+const hskOnly = new Set<string>();
+for (const word of HSK_WORDS) {
+  const key = word.hanzi.replace(/[。？！?!]+$/g, '');
+  const link: GlossaryLink = {
+    kind: 'hsk',
+    id: `hsk-${word.level}`,
+    label: `HSK ${word.level}`,
+    href: `/glossary?deck=hsk${word.level}`,
+  };
+  const existing = entries.get(key);
+  if (!existing) {
+    addEntry(word.hanzi, word.pinyin, word.english, 'hsk', { link, hsk: word.level });
+    hskOnly.add(key);
+    continue;
+  }
+  if (!existing.sources.includes('hsk')) existing.sources.push('hsk');
+  if (existing.hsk === undefined || word.level < existing.hsk) existing.hsk = word.level;
+  if (!existing.links.some((item) => item.href === link.href)) existing.links.push(link);
+  const readings = existing.pinyin.split(' / ');
+  const hasReading = readings.some((reading) => tonelessPinyin(reading) === tonelessPinyin(word.pinyin));
+  if (!hasReading) {
+    // A new HSK reading for a word already in the course (e.g. 还 hái / huán).
+    existing.pinyin = `${existing.pinyin} / ${word.pinyin}`;
+    existing.english = `${existing.english} / ${word.english}`;
+    continue;
+  }
+  if (!hskOnly.has(key)) continue;
+  const senses = existing.english.split(' / ');
+  if (!senses.includes(word.english)) existing.english = `${existing.english} / ${word.english}`;
 }
 
 function findExample(entry: GlossaryEntry): GlossaryExample | undefined {

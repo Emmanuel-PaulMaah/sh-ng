@@ -58,8 +58,8 @@ export function LearnPage() {
               {doneMissions} of {MISSIONS.length} complete
             </p>
             <p className="path-row__body">
-              {MISSIONS.length} short lessons from your first hello to asking directions and buying fruit. Each
-              mixes listening, reading, writing, and speaking.
+              {MISSIONS.length} short lessons from your first hello to naming the day, asking the time, and
+              ordering a meal. Each mixes listening, reading, writing, and speaking.
             </p>
           </div>
           <button
@@ -79,8 +79,8 @@ export function LearnPage() {
               {doneGrammar} of {GRAMMAR_LESSONS.length} lessons complete
             </p>
             <p className="path-row__body">
-              Seven short lessons on word order, particles, questions, time and place, adjectives, and measure
-              words. Build a sentence in each one.
+              Eight short lessons on word order, particles, questions, time and place, adjectives, measure
+              words, and 了 le. Build a sentence in each one.
             </p>
           </div>
           <button
